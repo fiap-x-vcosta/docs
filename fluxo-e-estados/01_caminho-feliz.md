@@ -3,7 +3,8 @@ sequenceDiagram
   actor U as Usuário
   participant Web as Front
   participant Bff as bff
-  participant Up as upload
+  participant UpApi as upload API
+  participant UpWorker as upload worker
   participant FrioUp as Storage frio upload
   participant Quente as Storage quente upload
   participant Bus as Pub/Sub
@@ -16,21 +17,21 @@ sequenceDiagram
 
   U->>Web: envia vídeo
   Web->>Bff: upload (JWT)
-  Bff->>Up: encaminha upload
-  Up->>Up: triagem OK
-  Up->>Bus: publica tópico upload-video-atualizado (triagem/sucesso)
-  Up->>FrioUp: grava vídeo original
-  Up->>Up: gera URL assinada de leitura
-  Up->>Up: status enfileirado
-  Up->>Bus: publica tópico upload-video-atualizado (persistencia/sucesso)
+  Bff->>UpApi: encaminha upload
+  UpApi->>FrioUp: grava vídeo original
+  UpApi->>UpApi: status em triagem
+  UpApi-->>Bff: 202 videoId
+  UpWorker->>UpWorker: ffprobe triagem OK
+  UpWorker->>Quente: grava thumbs 1s -1s 1/2 2/5 4/5
+  UpWorker->>Bus: publica tópico upload-video-atualizado (triagem/sucesso)
+  UpWorker->>UpWorker: gera URL assinada de leitura
+  UpWorker->>UpWorker: status enfileirado
+  UpWorker->>Bus: publica tópico upload-video-atualizado (persistencia/sucesso)
   Bus->>Worker: consome tópico upload-video-atualizado (persistencia/sucesso)
   Worker->>FrioUp: GET original via URL assinada
   Worker->>FrioProc: grava primeiro frame
   Worker->>Bus: publica tópico processamento-video-atualizado (iniciado)
-  Bus->>Up: consome tópico processamento-video-atualizado (iniciado); status processando
-  Up->>ProcApi: GET frame válido (thumb)
-  ProcApi-->>Up: bytes / URL de leitura do frame
-  Up->>Quente: grava thumb
+  Bus->>UpWorker: consome iniciado; status processando
   loop demais frames
     Worker->>FrioProc: grava frame
   end
@@ -39,16 +40,17 @@ sequenceDiagram
     Worker->>FrioProc: remove frames
     Worker->>Bus: publica tópico processamento-video-atualizado (sucesso)
   end
-  Bus->>Up: consome tópico processamento-video-atualizado (sucesso); remove original
-  Up->>FrioUp: remove vídeo original
+  Bus->>UpWorker: consome sucesso; remove original
+  UpWorker->>FrioUp: remove vídeo original
+  Note over Quente: thumbs de catálogo permanecem
   Bus->>Notif: consome tópico processamento-video-atualizado (sucesso)
   Notif->>Auth: e-mail por userId
   Notif->>SG: e-mail de sucesso
   SG-->>U: notificação de sucesso
   U->>Web: consulta status / download
   Web->>Bff: lista / URL (JWT)
-  Bff->>Up: listagem paginada
+  Bff->>UpApi: listagem com cursor
   Bff->>ProcApi: URL assinada do zip
-  Bff-->>Web: status + URL
+  Bff-->>Web: status + thumbs + URL
   Web-->>U: download do zip
 ```

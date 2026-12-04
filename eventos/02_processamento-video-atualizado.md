@@ -4,6 +4,7 @@
 - **Escopo:** externo (`upload`; `notificacao`)
 - **Publicador:** `processamento-worker`
 - **Quando:** `processamento-worker` registra mudança de status do processamento (`iniciado`, `sucesso`, `falha`, `cancelado`)
+- **Efeito em `upload`:** `iniciado` atualiza a projeção para **processando** (sem gerar thumb); `sucesso` / `falha` / `cancelado` disparam limpeza do original e, em falha/cancelamento, das thumbs ([RF19](../especificacao/02_requisitos-funcionais.md))
 
 ## Atributos Pub/Sub
 

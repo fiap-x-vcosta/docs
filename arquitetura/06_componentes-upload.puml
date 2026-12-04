@@ -7,44 +7,50 @@ HIDE_STEREOTYPE()
 title upload — Componentes
 
 Container(bff, "bff", ".NET", "Upload / lista / thumb / cancelamento")
-Container(procApi, "processamento-api", ".NET", "Cancelar; GET frame para thumb")
+Container(procApi, "processamento-api", ".NET", "Cancelar")
 
-Container_Boundary(uploadApi, "upload") {
-  Component(api, "API HTTP", ".NET", "Upload, listagem, thumb, cancelamento")
-  Component(triagem, "Triagem", ".NET", "Formato, tamanho, duração")
-  Component(midia, "Mídia original", ".NET", "Frio + URL assinada")
+Container_Boundary(uploadApi, "upload API") {
+  Component(api, "API HTTP", ".NET", "Upload, listagem, thumbs, cancelamento")
+  Component(aceite, "Aceite", ".NET", "Grava original + Em triagem")
   Component(statusProj, "Projeção de status", ".NET", "Status do catálogo")
+  Component(thumbsServe, "Thumbs HTTP", ".NET", "Proxy das miniaturas")
+}
+
+Container_Boundary(uploadWorkerBound, "upload worker") {
+  Component(triagem, "Triagem", ".NET + FFmpeg", "ffprobe RF21")
+  Component(thumbsGen, "Thumbs", ".NET + FFmpeg", "Até 5 JPEGs com tag")
+  Component(midia, "Mídia original", ".NET", "URL assinada / remoção")
   Component(outbox, "Outbox", ".NET", "Publicação transacional")
-  Component(thumbs, "Thumbs", ".NET", "Quente de catálogo")
+  Component(consumer, "Consumer", ".NET", "processamento-video-atualizado")
 }
 
 ContainerQueue(pubsub, "Pub/Sub", "Mensageria", "Eventos")
 
-Container_Boundary(uploadConsumer, "upload consumer") {
-  Component(consumer, "Consumer", ".NET", "processamento-video-atualizado")
-}
-
-ContainerDb(pg, "Postgres upload", "PostgreSQL", "Catálogo / status / outbox")
+ContainerDb(pg, "Postgres upload", "PostgreSQL", "Catálogo / status / outbox / inbox")
 ContainerDb(frio, "Frio upload", "Object storage", "Vídeo original")
 ContainerDb(quente, "Quente upload", "Object storage", "Thumbs")
 
 Rel_D(bff, api, "Chama", "HTTPS")
-Rel_D(api, triagem, "Valida")
-Rel_D(triagem, midia, "OK → persiste")
-Rel_D(midia, statusProj, "Enfileirado")
-Rel_D(statusProj, outbox, "upload-video-atualizado")
-Rel_D(outbox, pubsub, "Publica upload-video-atualizado")
-Rel_D(pubsub, consumer, "Entrega processamento-video-atualizado")
-Rel_R(api, procApi, "Cancelar", "HTTPS")
-Rel_R(api, thumbs, "Serve URL")
+Rel_D(api, aceite, "POST vídeo")
+Rel_D(aceite, statusProj, "Em triagem")
+Rel_D(aceite, frio, "PUT original", "HTTPS")
+Rel_R(api, thumbsServe, "GET thumbs")
 Rel_R(api, statusProj, "Lista / Cancelamento solicitado")
-Rel_R(midia, frio, "Object I/O", "HTTPS")
-Rel_R(thumbs, quente, "Object I/O", "HTTPS")
-Rel_R(outbox, pg, "Outbox", "SQL")
+Rel_R(api, procApi, "Cancelar", "HTTPS")
+Rel_R(thumbsServe, quente, "Lê JPEG", "HTTPS")
 Rel_R(statusProj, pg, "Status", "SQL")
-Rel_R(consumer, procApi, "GET frame (iniciado)", "HTTPS")
+
+Rel_D(triagem, thumbsGen, "OK → extrai")
+Rel_D(thumbsGen, midia, "OK → enfileira")
+Rel_D(midia, outbox, "upload-video-atualizado")
+Rel_D(outbox, pubsub, "Publica")
+Rel_D(pubsub, consumer, "Entrega processamento-video-atualizado")
+Rel_R(triagem, frio, "Lê original", "HTTPS")
+Rel_R(thumbsGen, quente, "Grava thumbs", "HTTPS")
+Rel_R(midia, frio, "Remove / assina", "HTTPS")
+Rel_R(outbox, pg, "Outbox", "SQL")
 Rel_R(consumer, frio, "Remove original", "HTTPS")
-Rel_R(consumer, thumbs, "Grava thumb")
-Rel_R(consumer, quente, "Thumb I/O", "HTTPS")
+Rel_R(consumer, quente, "Remove thumbs", "HTTPS")
+Rel_R(consumer, pg, "Inbox / status", "SQL")
 
 @enduml

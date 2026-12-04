@@ -6,7 +6,6 @@ sequenceDiagram
   participant Redis as Redis bff
   participant Bus as Pub/Sub
   participant Up as upload
-  participant Quente as Storage quente upload
   participant ProcApi as processamento-api
   participant Worker as processamento-worker
   participant PGP as Postgres processamento
@@ -21,10 +20,7 @@ sequenceDiagram
   Worker->>FrioProc: grava frame
   Worker->>PGP: progresso + checkpoint
   Worker->>Bus: publica tópico processamento-video-atualizado (iniciado)
-  Bus->>Up: consome tópico processamento-video-atualizado (iniciado); status processando
-  Up->>ProcApi: GET frame válido (thumb)
-  ProcApi-->>Up: bytes / URL de leitura do frame
-  Up->>Quente: grava thumb
+  Bus->>Up: consome iniciado; status processando
 
   loop demais amostras (1 a cada 30 frames da fonte)
     Worker->>Worker: FFmpeg extrai frame
@@ -33,8 +29,8 @@ sequenceDiagram
   end
 
   U->>Web: consulta listagem
-  Web->>Bff: GET lista (JWT, página)
-  Bff->>Up: página de vídeos (projeção de status + thumb)
+  Web->>Bff: GET lista (JWT, cursor)
+  Bff->>Up: página de vídeos (projeção de status + thumbs)
   alt item processando
     Bff->>Redis: busca progresso em cache
     alt cache miss
@@ -44,12 +40,12 @@ sequenceDiagram
       Bff->>Redis: grava cache-aside
     end
   end
-  Bff-->>Web: itens + status + progresso opcional + thumb
+  Bff-->>Web: itens + status + progresso opcional + thumbs
   Web-->>U: lista
 
   Worker->>FrioProc: grava zip
   Worker->>FrioProc: remove frames
   Worker->>PGP: status sucesso + ref. zip
   Worker->>Bus: publica tópico processamento-video-atualizado (sucesso)
-  Bus->>Up: consome tópico processamento-video-atualizado (sucesso); remove original
+  Bus->>Up: consome sucesso; remove original
 ```

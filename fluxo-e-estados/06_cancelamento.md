@@ -21,9 +21,9 @@ sequenceDiagram
   Bus->>Worker: consome tópico cancelamento-solicitado
   Worker->>FrioProc: remove frames
   Worker->>Bus: publica tópico processamento-video-atualizado (cancelado)
-  Bus->>Up: consome tópico processamento-video-atualizado (cancelado); remove original e thumb
+  Bus->>Up: consome cancelado; remove original e thumbs
   Up->>FrioUp: remove vídeo original
-  Up->>Quente: remove thumb
+  Up->>Quente: remove thumbs
   Note over Bus: sem notificação por e-mail
   Up-->>Bff: aceito
   Bff-->>Web: confirmado
