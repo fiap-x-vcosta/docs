@@ -1,6 +1,7 @@
 # ADR 001: Storage multi-tier e posse de buckets
 
 **Data:** 20 de novembro de 2026  
+**Atualizado:** 4 de dezembro de 2026  
 **Status:** Aceito  
 **Autores:** Victor Costa
 
@@ -13,15 +14,16 @@ O problema a ser resolvido é: **Como organizar object storage frio/quente, poss
 ## 2. Decisão
 
 - **Três buckets de mídia** (nomes finais no Terraform de cada dono), sempre **separados**:
-  - **Frio `upload`:** vídeo original.
-  - **Quente `upload`:** thumbs de catálogo.
+  - **Frio `upload`:** vídeo original (ex. nomes `fiap-x-upload-originais`).
+  - **Quente `upload`:** thumbs de catálogo (ex. `fiap-x-upload-thumbs`).
   - **Frio `processamento`:** frames e zip.
 - **Classe GCP no MVP (demo):** **Standard** nos três buckets. Motivo: a infra sobe e desce **no mesmo dia**; Nearline (mín. 30 dias) e Coldline (mín. 90 dias) cobram early delete ao apagar antes do mínimo — na demo isso custa mais que Standard pró-rata.
 - **Produto real (fora do MVP acadêmico):** frio em **Nearline** ou **Coldline** conforme frequência de acesso e retenção real; quente de thumbs permanece **Standard** (ou equivalente de acesso frequente).
 - **Front estático** (`web`): bucket/hosting **separado**, sem mídia de domínio.
-- **Posse:** só o serviço dono grava/apaga no próprio bucket ([RNF07](../especificacao/03_requisitos-nao-funcionais.md)). `processamento-worker` lê o original só via **URL assinada** emitida por `upload` ([RNF16](../especificacao/03_requisitos-nao-funcionais.md)). Thumb: ao consumir `processamento-video-atualizado` (`iniciado`), `upload` faz **GET** em `processamento-api` (frame válido), baixa e grava no próprio quente — sem URL no barramento e sem escrita cross-bucket.
+- **Posse:** só o serviço dono grava/apaga no próprio bucket ([RNF07](../especificacao/03_requisitos-nao-funcionais.md)). `processamento-worker` lê o original só via **URL assinada** emitida por `upload` ([RNF16](../especificacao/03_requisitos-nao-funcionais.md)).
+- **Thumbs:** o worker de `upload` gera até cinco JPEGs na triagem (seek aproximado; tags `1s`, `-1s`, `1/2`, `2/5`, `4/5`) e grava no próprio quente — sem GET em `processamento-api`, sem URL de frame no barramento e sem escrita cross-bucket. Chaves: `{userId}/{videoId}/original` no frio; `{userId}/{videoId}/thumbs/{tagSlug}.jpg` no quente.
 - **Sem ACL pública** nos buckets de mídia. Download do zip e leitura do original: **URLs assinadas** ([RNF15](../especificacao/03_requisitos-nao-funcionais.md)).
-- **Lifecycle de domínio:** zip com retenção de **7 dias** após sucesso ([RF23](../especificacao/02_requisitos-funcionais.md)); original e frames removidos ao concluir o ciclo ([RF19](../especificacao/02_requisitos-funcionais.md)).
+- **Lifecycle de domínio:** zip com retenção de **7 dias** após sucesso ([RF23](../especificacao/02_requisitos-funcionais.md)); original e frames removidos ao concluir o ciclo ([RF19](../especificacao/02_requisitos-funcionais.md)); thumbs removidas por `upload` em falha/cancelamento e mantidas em sucesso.
 - **Chaves determinísticas** no frio de `processamento` (ex. `{videoId}/frames/{indice}.jpg`, `{videoId}/frames.zip`) para retomada idempotente ([ADR 004](004-processamento-checkpoint-retomada.md)).
 - **Provisionamento:** cada serviço sobe/desce **os próprios** buckets no TF do repo (demo-up/down do serviço ou orquestração no `e2e`). **Sem** módulo compartilhado `infra-storage`.
 
@@ -29,7 +31,7 @@ O problema a ser resolvido é: **Como organizar object storage frio/quente, poss
 
 - Buckets separados preservam posse e IAM por domínio.
 - Standard na demo evita early delete de Nearline/Coldline no tear-down do mesmo dia.
-- Thumb via GET service-to-service evita URL assinada no Pub/Sub e mantém a gravação só em `upload`.
+- Thumbs na triagem desacoplam a listagem da fila de processamento e mantêm a gravação só em `upload`.
 
 ## 4. Alternativas Consideradas
 
@@ -37,6 +39,7 @@ O problema a ser resolvido é: **Como organizar object storage frio/quente, poss
 - **Módulo `infra-storage` compartilhado:** centraliza; desnecessário com um dono por bucket.
 - **Nearline/Coldline no frio já no MVP:** mais barato em armazenamento contínuo; inadequado quando a demo apaga tudo no mesmo dia (early delete).
 - **Thumbs escritas por `processamento-worker` no quente de `upload`:** atalho; viola posse cross-domínio.
+- **Thumb via GET em `processamento-api` após `iniciado`:** acopla catálogo à fila de frames; atrasa a listagem.
 - **`frameReadUrl` no evento `iniciado`:** conveniente; expõe URL no barramento e acopla validade do link ao Pub/Sub.
 
 ## 5. Consequências
@@ -44,12 +47,13 @@ O problema a ser resolvido é: **Como organizar object storage frio/quente, poss
 ### Positivas
 
 - Custo de demo alinhado ao tempo real de existência dos objetos.
-- Contratos de leitura entre serviços só via URL assinada (original) ou GET autenticado (frame → thumb).
+- Leitura do original entre serviços só via URL assinada; thumbs só no domínio `upload`.
 - TF por serviço espelha a posse.
+- Listagem pode mostrar thumbs assim que a triagem conclui.
 
 ### Negativas / Riscos (Mitigações)
 
 - **Standard no frio custa mais que Nearline se os buckets ficarem ligados por semanas.**
   - *Mitigação:* demo-up/down no mesmo dia; em produto real migrar frio para Nearline/Coldline.
-- **GET de frame depende de `processamento-api` no momento do consume.**
-  - *Mitigação:* retry/DLQ do consumer de `upload`; API retorna qualquer frame já confirmado no frio.
+- **Extração de thumbs na triagem usa CPU no worker de `upload`.**
+  - *Mitigação:* seek aproximado (não frame-exato); no máximo cinco JPEGs; triagem assíncrona fora do request HTTP.

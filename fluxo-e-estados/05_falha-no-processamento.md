@@ -17,15 +17,15 @@ sequenceDiagram
   Worker->>Worker: falha na extração
   Worker->>FrioProc: remove frames
   Worker->>Bus: publica tópico processamento-video-atualizado (falha)
-  Bus->>Up: consome tópico processamento-video-atualizado (falha); remove original e thumb
+  Bus->>Up: consome falha; remove original e thumbs
   Up->>FrioUp: remove vídeo original
-  Up->>Quente: remove thumb
+  Up->>Quente: remove thumbs
   Bus->>Notif: consome tópico processamento-video-atualizado (falha)
   Notif->>Auth: e-mail por userId
   Notif->>SG: e-mail de falha com motivo
   SG-->>U: notificação de falha
   U->>Web: consulta histórico
-  Web->>Bff: lista paginada (JWT)
+  Web->>Bff: lista (JWT, cursor)
   Bff->>Up: página de vídeos
   Bff-->>Web: falha + motivo
 ```

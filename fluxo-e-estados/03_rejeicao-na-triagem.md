@@ -3,7 +3,9 @@ sequenceDiagram
   actor U as Usuário
   participant Web as Front
   participant Bff as bff
-  participant Up as upload
+  participant UpApi as upload API
+  participant UpWorker as upload worker
+  participant FrioUp as Storage frio upload
   participant PGU as Postgres upload
   participant Bus as Pub/Sub
   participant Notif as notificacao
@@ -12,16 +14,20 @@ sequenceDiagram
 
   U->>Web: envia vídeo
   Web->>Bff: upload (JWT)
-  Bff->>Up: encaminha upload
-  Up->>Up: triagem rejeita
-  Up->>PGU: status rejeitado na triagem + motivo
-  Up->>Bus: publica tópico upload-video-atualizado (triagem/falha)
+  Bff->>UpApi: encaminha upload
+  UpApi->>FrioUp: grava vídeo original
+  UpApi->>PGU: status em triagem
+  UpApi-->>Bff: 202 videoId
+  UpWorker->>UpWorker: triagem rejeita
+  UpWorker->>FrioUp: remove vídeo original
+  UpWorker->>PGU: status rejeitado na triagem + motivo
+  UpWorker->>Bus: publica tópico upload-video-atualizado (triagem/falha)
   Bus->>Notif: consome tópico upload-video-atualizado (triagem/falha)
   Notif->>Auth: e-mail por userId
   Notif->>SG: e-mail de falha com motivo
   SG-->>U: notificação de falha
   U->>Web: consulta histórico
-  Web->>Bff: lista paginada (JWT)
-  Bff->>Up: página de vídeos
+  Web->>Bff: lista (JWT, cursor)
+  Bff->>UpApi: página de vídeos
   Bff-->>Web: rejeitado + motivo
 ```

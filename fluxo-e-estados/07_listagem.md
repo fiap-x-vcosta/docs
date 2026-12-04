@@ -8,9 +8,9 @@ sequenceDiagram
   participant ProcApi as processamento-api
 
   U->>Web: abre lista de vídeos
-  Web->>Bff: GET /videos?page&pageSize (JWT)
-  Bff->>Up: página ordenada (projeção de status + thumb)
-  Up-->>Bff: itens + total
+  Web->>Bff: GET /videos?limit&cursor (JWT)
+  Bff->>Up: listagem por cursor (projeção de status + thumbs)
+  Up-->>Bff: itens + nextCursor
   loop itens com status processando
     Bff->>Redis: progresso em cache
     alt cache miss
@@ -23,5 +23,5 @@ sequenceDiagram
     Bff->>ProcApi: URL assinada do zip
   end
   Bff-->>Web: página unificada
-  Web-->>U: lista com status (e progresso se processando)
+  Web-->>U: lista com status thumbs e progresso se processando
 ```
