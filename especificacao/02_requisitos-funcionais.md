@@ -26,7 +26,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RF12** — Em **falha** no processamento, o sistema registra o **motivo da falha** e envia **notificação de falha** por e-mail **com o motivo**.
 - **RF13** — O usuário pode **cancelar** somente enquanto o status for **enfileirado** ou **processando**; após cancelamento solicitado, sucesso, falha, cancelado, rejeitado na triagem ou falha ao persistir, o cancelamento **não** é permitido. Cancelamento **não** envia e-mail.
 - **RF14** — A listagem/histórico do usuário é paginada a partir de `upload` (projeção de status; cursor opaco, ordem por data de criação decrescente) e inclui **todos os status** do ciclo ([status do video na listagem](01_linguagem-onipresente.md#status-do-video-na-listagem)); com progresso quando `processando` (consulta a `processamento-api`) e **motivo** nos status de rejeição/falha.
-- **RF15** — A listagem pode exibir as **thumbs** de catálogo geradas na triagem pelo worker de `upload` (até cinco, tags `1s`, `-1s`, `1/2`, `2/5`, `4/5`; sem thumb primária), quando disponíveis.
+- **RF15** — A listagem devolve, por vídeo, um **array de URLs** das thumbs de catálogo (`GET /upload/videos/{id}/thumbs/{index}`, `index` em `0..4`) quando a triagem já as gerou; caso contrário, array vazio. Sem thumb primária.
 - **RF16** — Após sucesso (URL gerada), o sistema envia **notificação de sucesso** por e-mail.
 - **RF17** — **Somente o usuário que enviou** o vídeo (dono) pode obter a URL de download e baixar o `.zip` desse vídeo.
 - **RF18** — O download do resultado é feito a partir da **URL de download** gerada pelo sistema (assinada; [RNF15](03_requisitos-nao-funcionais.md)).
@@ -46,7 +46,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **Tamanho máximo do vídeo:** **1 GB**.
 - **Duração máxima do vídeo:** **20 minutos**.
 - **Amostragem de frames:** **1 frame a cada 30 frames** da fonte (em vídeo 30 fps ≈ 1 frame por segundo).
-- **Thumbs de catálogo (triagem):** até **cinco** JPEGs com seek aproximado nos alvos `1s`, `duration - 1s`, `duration / 2`, `duration * 2/5` e `duration * 4/5` (tags `1s`, `-1s`, `1/2`, `2/5`, `4/5`).
+- **Thumbs de catálogo (triagem):** até **cinco** JPEGs (`0.jpg`…`4.jpg`) com seek aproximado interno nos alvos `1s`, `duration - 1s`, `duration / 2`, `duration * 2/5` e `duration * 4/5`. Contrato público: índice `0..4` e URLs na listagem.
 - **Retenção do zip:** **7 dias** após o sucesso; depois o objeto é removido.
 - **Validade da URL de download:** alinhada à existência do zip (enquanto o objeto for válido, o sistema fornece URL assinada utilizável).
 - **Vídeo original:** removido por `upload` ao concluir o ciclo; **frames** removidos por `processamento-worker`; **thumbs** removidas por `upload` em falha/cancelamento (RF19).
