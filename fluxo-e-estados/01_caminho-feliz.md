@@ -22,7 +22,7 @@ sequenceDiagram
   UpApi->>UpApi: status em triagem
   UpApi-->>Bff: 202 videoId
   UpWorker->>UpWorker: ffprobe triagem OK
-  UpWorker->>Quente: grava thumbs 1s -1s 1/2 2/5 4/5
+  UpWorker->>Quente: grava thumbs 0.jpg … 4.jpg
   UpWorker->>Bus: publica tópico upload-video-atualizado (triagem/sucesso)
   UpWorker->>UpWorker: gera URL assinada de leitura
   UpWorker->>UpWorker: status enfileirado

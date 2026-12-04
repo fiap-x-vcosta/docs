@@ -18,7 +18,7 @@ Container_Boundary(uploadApi, "upload API") {
 
 Container_Boundary(uploadWorkerBound, "upload worker") {
   Component(triagem, "Triagem", ".NET + FFmpeg", "ffprobe RF21")
-  Component(thumbsGen, "Thumbs", ".NET + FFmpeg", "Até 5 JPEGs com tag")
+  Component(thumbsGen, "Thumbs", ".NET + FFmpeg", "Até 5 JPEGs por índice")
   Component(midia, "Mídia original", ".NET", "URL assinada / remoção")
   Component(outbox, "Outbox", ".NET", "Publicação transacional")
   Component(consumer, "Consumer", ".NET", "processamento-video-atualizado")
