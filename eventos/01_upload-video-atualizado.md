@@ -76,10 +76,13 @@
     "userId": "uuid",
     "etapa": "persistencia",
     "resultado": "sucesso",
-    "signedReadUrl": "string"
+    "signedReadUrl": "string",
+    "totalFrames": 0
   }
 }
 ```
+
+`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o `processamento-worker`.
 
 ```json
 {
@@ -96,3 +99,4 @@
   }
 }
 ```
+
