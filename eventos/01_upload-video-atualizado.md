@@ -82,7 +82,7 @@
 }
 ```
 
-`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o `processamento-worker`.
+`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o `processamento-worker`. Duração, resolução e tamanho do arquivo ficam só na projeção/listagem de `upload` — não entram neste envelope.
 
 ```json
 {
