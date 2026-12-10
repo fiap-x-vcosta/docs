@@ -45,6 +45,7 @@ sequenceDiagram
   Note over Quente: thumbs de catálogo permanecem
   Bus->>Notif: consome tópico processamento-video-atualizado (sucesso)
   Notif->>Auth: e-mail por userId
+  Notif->>UpApi: metadados do vídeo
   Notif->>SG: e-mail de sucesso
   SG-->>U: notificação de sucesso
   U->>Web: consulta status / download

@@ -24,6 +24,7 @@ sequenceDiagram
   UpWorker->>Bus: publica tópico upload-video-atualizado (triagem/falha)
   Bus->>Notif: consome tópico upload-video-atualizado (triagem/falha)
   Notif->>Auth: e-mail por userId
+  Notif->>UpApi: metadados do vídeo
   Notif->>SG: e-mail de falha com motivo
   SG-->>U: notificação de falha
   U->>Web: consulta histórico

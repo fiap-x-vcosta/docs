@@ -22,6 +22,7 @@ sequenceDiagram
   Up->>Quente: remove thumbs
   Bus->>Notif: consome tópico processamento-video-atualizado (falha)
   Notif->>Auth: e-mail por userId
+  Notif->>Up: metadados do vídeo
   Notif->>SG: e-mail de falha com motivo
   SG-->>U: notificação de falha
   U->>Web: consulta histórico
