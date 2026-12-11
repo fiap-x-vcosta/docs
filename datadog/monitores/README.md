@@ -1,13 +1,27 @@
-# Monitores (placeholders)
+# Monitores
 
-JSON por monitor será adicionado na continuação da observabilidade. Conjunto previsto:
+JSON importável via API `POST /api/v1/monitor` (ou UI). Nomes e mensagens em português. Ajuste `@webhook-fiap-x-placeholder` para o canal de notificação da conta.
 
-| Arquivo (futuro) | Escopo |
-|------------------|--------|
-| `api-*-taxa-de-erro.json` | Uma API por arquivo |
-| `api-*-latencia-p95.json` | Uma API por arquivo |
-| `worker-*-logs-de-erro.json` | Um worker por arquivo |
-| `pubsub-dlq-*.json` | Uma DLQ por arquivo |
-| `pubsub-fila-*.json` | Subscriptions com risco de backlog |
+## API (taxa de erro + latência p95)
 
-Ver [../README.md](../README.md) para limiares sugeridos e pré-requisito da integração GCP.
+| Arquivo | Serviço | Limiar sugerido |
+|---------|---------|-----------------|
+| `api-*-taxa-de-erro.json` | 5 APIs | > 5% / 5 min |
+| `api-*-latencia-p95.json` | 5 APIs | > 1s (`autenticacao`) ou > 2s (demais) / 10 min |
+
+Serviços: `autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`.
+
+## Worker (logs de erro)
+
+| Arquivo | Serviço |
+|---------|---------|
+| `worker-*-logs-de-erro.json` | `upload-worker`, `processamento-worker`, `notificacao-worker` |
+
+## Pub/Sub
+
+| Arquivo | Sinal |
+|---------|-------|
+| `pubsub-fila-*.json` | `num_undelivered_messages` > 50 / 10 min |
+| `pubsub-dlq-*.json` | publicação no tópico `*-dlq` > 0 / 5 min |
+
+Pré-requisito: integração Google Cloud no Datadog (projeto `fiap-x-vcosta`).

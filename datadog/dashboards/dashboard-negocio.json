@@ -1,8 +1,443 @@
 {
-  "title": "FIAP X — Negócio (placeholder)",
-  "description": "Seções de domínio: registros, uploads aceitos, processados (sucesso/falha/cancelado), e-mails enviados/falha, tempos médios quando houver log-based metrics. Widgets serão preenchidos na continuação da observabilidade. Sem PII nos widgets.",
-  "widgets": [],
+  "title": "FIAP X — Negócio",
+  "description": "Contagens de domínio via log-based metrics fiap_x.*. Sem PII. Tempos médios omitidos no MVP (sem histograma de duração).",
+  "widgets": [
+    {
+      "definition": {
+        "type": "note",
+        "content": "**FIAP X — Negócio**\n\nWidgets usam **log-based metrics** `fiap_x.*` (criar antes na conta Datadog — ver README).\n**Limitação:** tempos médios (upload→zip / duração do job) **não** estão neste JSON; exigem métrica de duração ainda não emitida no MVP.",
+        "background_color": "yellow",
+        "font_size": "14",
+        "text_align": "left",
+        "show_tick": false
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Autenticação",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Registros (janela)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.autenticacao.usuario.registrado{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Registros ao longo do tempo",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.autenticacao.usuario.registrado{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "registros",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Upload",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Uploads aceitos",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.upload.video.aceito{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Triagens rejeitadas",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.upload.triagem.rejeitada{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Aceitos vs rejeitados",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.upload.video.aceito{*}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.upload.triagem.rejeitada{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "aceitos",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "rejeitados",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Processamento",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Sucesso",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.sucesso{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Falha",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.falha{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Cancelado",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.cancelado{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Desfechos de processamento",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.sucesso{*}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.falha{*}.as_count()"
+                    },
+                    {
+                      "name": "query3",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.processamento.job.cancelado{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "sucesso",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "falha",
+                      "formula": "query2"
+                    },
+                    {
+                      "alias": "cancelado",
+                      "formula": "query3"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Notificação (e-mail)",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Enviados",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.notificacao.email.enviado{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Falha de envio",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.notificacao.email.envio_falhou{*}.as_count()",
+                      "aggregator": "sum"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "valor",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "E-mails",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.notificacao.email.enviado{*}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:fiap_x.notificacao.email.envio_falhou{*}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "enviados",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "falha",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
   "layout_type": "ordered",
   "reflow_type": "auto",
-  "tags": ["fiap-x", "negocio"]
+  "tags": [
+    "fiap-x",
+    "negocio",
+    "team:fiap-x"
+  ]
 }

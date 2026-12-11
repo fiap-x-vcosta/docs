@@ -1,0 +1,23 @@
+{
+  "name": "Fila grande — upload-processamento-video-atualizado",
+  "type": "query alert",
+  "query": "avg(last_10m):avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:upload-processamento-video-atualizado} > 50",
+  "message": "Subscription `upload-processamento-video-atualizado` com mais de 50 mensagens não entregues (média 10 min).\nPré-req: integração GCP no Datadog.\n\n@webhook-fiap-x-placeholder",
+  "tags": [
+    "fiap-x",
+    "pubsub",
+    "fila",
+    "subscription:upload-processamento-video-atualizado"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 50
+    },
+    "notify_no_data": false,
+    "require_full_window": false,
+    "include_tags": true,
+    "new_host_delay": 300,
+    "evaluation_delay": 60
+  },
+  "priority": 3
+}
