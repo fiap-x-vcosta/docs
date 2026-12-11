@@ -1,0 +1,8 @@
+{
+  "title": "FIAP X — Técnico (placeholder)",
+  "description": "Seção por API/worker: hits, taxa de erro, latência p95/p99, runtime. Widgets serão preenchidos na continuação da observabilidade. Serviços: autenticacao-service, upload-service, upload-worker, processamento-api, processamento-worker, bff-service, notificacao-service, notificacao-worker.",
+  "widgets": [],
+  "layout_type": "ordered",
+  "reflow_type": "auto",
+  "tags": ["fiap-x", "tecnico"]
+}

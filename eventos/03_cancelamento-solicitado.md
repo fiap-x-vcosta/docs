@@ -7,6 +7,8 @@
 
 ## Atributos Pub/Sub
 
+Sem filtro além do tópico. Em toda publicação: atributo `correlationId` (mesmo valor do envelope).
+
 ```json
 [
   {
@@ -21,8 +23,9 @@
 {
   "eventId": "uuid",
   "type": "cancelamento-solicitado",
-  "version": 1,
+  "version": 2,
   "occurredAt": "2026-11-20T00:00:00Z",
+  "correlationId": "string",
   "data": {
     "videoId": "uuid",
     "userId": "uuid",

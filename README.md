@@ -16,6 +16,7 @@ Docs específicas de cada microsserviço (incluindo modelo de dados) ficam no re
 | [arquitetura/](arquitetura/) | C4 PlantUML + SVG (contexto, containers, componentes) | Preenchido |
 | [eventos/catalogo-de-eventos.md](eventos/catalogo-de-eventos.md) | Tópicos, payloads, idempotência | Preenchido |
 | [adrs/](adrs/) | Decisões arquiteturais de sistema (001–005) | Preenchido |
+| [datadog/](datadog/) | Dashboards e monitores Datadog (JSON as-code) | Esqueleto |
 
 ## Convenções
 

@@ -35,5 +35,5 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RNF18** — Código versionado no **GitHub** (org do projeto); mudanças via PR.
 - **RNF19** — Testes automatizados; cobertura unitária ≥ **80%** line+branch por assembly (.NET).
 - **RNF20** — **CI** automático (lint, testes, Sonar); provisionamento/deploy caros na GCP são **manuais** (janela de demo).
-- **RNF21** — Observabilidade com **Datadog** (traces atravessando HTTP e Pub/Sub).
+- **RNF21** — Observabilidade com **Datadog** (traces atravessando HTTP e Pub/Sub; logs correlacionáveis por `correlationId`, `userId` e `videoId`, sem PII). Artefatos: [datadog/](../datadog/).
 - **RNF22** — E-mail via **SendGrid** ([ADR 005](../adrs/005-sendgrid.md)).
