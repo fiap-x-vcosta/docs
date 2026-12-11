@@ -7,6 +7,8 @@
 
 ## Atributos Pub/Sub
 
+Filtros de subscription (`etapa` + `resultado`). Em toda publicação: atributo `correlationId` (mesmo valor do envelope; não usado em filtro).
+
 ```json
 [
   {
@@ -38,8 +40,9 @@
 {
   "eventId": "uuid",
   "type": "upload-video-atualizado",
-  "version": 1,
+  "version": 2,
   "occurredAt": "2026-11-20T00:00:00Z",
+  "correlationId": "string",
   "data": {
     "videoId": "uuid",
     "userId": "uuid",
@@ -53,8 +56,9 @@
 {
   "eventId": "uuid",
   "type": "upload-video-atualizado",
-  "version": 1,
+  "version": 2,
   "occurredAt": "2026-11-20T00:00:00Z",
+  "correlationId": "string",
   "data": {
     "videoId": "uuid",
     "userId": "uuid",
@@ -69,8 +73,9 @@
 {
   "eventId": "uuid",
   "type": "upload-video-atualizado",
-  "version": 1,
+  "version": 2,
   "occurredAt": "2026-11-20T00:00:00Z",
+  "correlationId": "string",
   "data": {
     "videoId": "uuid",
     "userId": "uuid",
@@ -88,8 +93,9 @@
 {
   "eventId": "uuid",
   "type": "upload-video-atualizado",
-  "version": 1,
+  "version": 2,
   "occurredAt": "2026-11-20T00:00:00Z",
+  "correlationId": "string",
   "data": {
     "videoId": "uuid",
     "userId": "uuid",
@@ -99,4 +105,3 @@
   }
 }
 ```
-

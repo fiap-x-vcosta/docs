@@ -1,0 +1,8 @@
+{
+  "title": "FIAP X — Negócio (placeholder)",
+  "description": "Seções de domínio: registros, uploads aceitos, processados (sucesso/falha/cancelado), e-mails enviados/falha, tempos médios quando houver log-based metrics. Widgets serão preenchidos na continuação da observabilidade. Sem PII nos widgets.",
+  "widgets": [],
+  "layout_type": "ordered",
+  "reflow_type": "auto",
+  "tags": ["fiap-x", "negocio"]
+}
