@@ -815,35 +815,6 @@
                 }
               ]
             }
-          },
-          {
-            "definition": {
-              "title": "Spans / hits APM (se instrumentado)",
-              "title_size": "16",
-              "title_align": "left",
-              "type": "timeseries",
-              "show_legend": true,
-              "legend_layout": "auto",
-              "requests": [
-                {
-                  "response_format": "timeseries",
-                  "display_type": "bars",
-                  "queries": [
-                    {
-                      "name": "query1",
-                      "data_source": "metrics",
-                      "query": "sum:trace.*.hits{service:upload-worker,env:prod}.as_count()"
-                    }
-                  ],
-                  "formulas": [
-                    {
-                      "alias": "hits",
-                      "formula": "query1"
-                    }
-                  ]
-                }
-              ]
-            }
           }
         ]
       }
@@ -891,35 +862,6 @@
                 }
               ]
             }
-          },
-          {
-            "definition": {
-              "title": "Spans / hits APM (se instrumentado)",
-              "title_size": "16",
-              "title_align": "left",
-              "type": "timeseries",
-              "show_legend": true,
-              "legend_layout": "auto",
-              "requests": [
-                {
-                  "response_format": "timeseries",
-                  "display_type": "bars",
-                  "queries": [
-                    {
-                      "name": "query1",
-                      "data_source": "metrics",
-                      "query": "sum:trace.*.hits{service:processamento-worker,env:prod}.as_count()"
-                    }
-                  ],
-                  "formulas": [
-                    {
-                      "alias": "hits",
-                      "formula": "query1"
-                    }
-                  ]
-                }
-              ]
-            }
           }
         ]
       }
@@ -961,35 +903,6 @@
                   "formulas": [
                     {
                       "alias": "erros",
-                      "formula": "query1"
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "definition": {
-              "title": "Spans / hits APM (se instrumentado)",
-              "title_size": "16",
-              "title_align": "left",
-              "type": "timeseries",
-              "show_legend": true,
-              "legend_layout": "auto",
-              "requests": [
-                {
-                  "response_format": "timeseries",
-                  "display_type": "bars",
-                  "queries": [
-                    {
-                      "name": "query1",
-                      "data_source": "metrics",
-                      "query": "sum:trace.*.hits{service:notificacao-worker,env:prod}.as_count()"
-                    }
-                  ],
-                  "formulas": [
-                    {
-                      "alias": "hits",
                       "formula": "query1"
                     }
                   ]
