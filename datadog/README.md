@@ -11,7 +11,7 @@ Artefatos as-code de observabilidade ([RNF21](../especificacao/03_requisitos-nao
 
 ## Correlação e PII
 
-Propriedades de log canônicas (camelCase):
+Propriedades de log canônicas (camelCase), gravadas pelo sink do Datadog sob `Properties`:
 
 - `correlationId` — igual ao header HTTP `X-Request-Id`; também no envelope Pub/Sub `version` **2** e atributo de mensagem
 - `userId`
@@ -20,7 +20,7 @@ Propriedades de log canônicas (camelCase):
 
 **Proibido em logs:** e-mail, senha, nome de vídeo/arquivo, URL assinada completa, corpo de provider de e-mail ou qualquer outro PII.
 
-Busca no Log Explorer (exemplos): `@correlationId:…`, `@userId:…`, `@videoId:…`, `@eventName:upload.video.aceito`.
+Busca no Log Explorer (exemplos): `@Properties.correlationId:…`, `@Properties.userId:…`, `@Properties.videoId:…`, `@Properties.eventName:upload.video.aceito`.
 
 ## Log-based metrics (negócio)
 
@@ -28,25 +28,25 @@ Criar na conta Datadog (UI/API) **antes** de importar o dashboard de negócio. N
 
 | Métrica | Filtro (ideia) |
 |---------|----------------|
-| `fiap_x.autenticacao.usuario.registrado` | `@eventName:autenticacao.usuario.registrado` |
-| `fiap_x.upload.video.aceito` | `@eventName:upload.video.aceito` |
-| `fiap_x.upload.triagem.rejeitada` | `@eventName:upload.triagem.rejeitada` |
-| `fiap_x.processamento.job.sucesso` | `@eventName:processamento.job.sucesso` |
-| `fiap_x.processamento.job.falha` | `@eventName:processamento.job.falha` |
-| `fiap_x.processamento.job.cancelado` | `@eventName:processamento.job.cancelado` |
-| `fiap_x.notificacao.email.enviado` | `@eventName:notificacao.email.enviado` |
-| `fiap_x.notificacao.email.envio_falhou` | `@eventName:notificacao.email.envio_falhou` |
+| `fiap_x.autenticacao.usuario.registrado` | `@Properties.eventName:autenticacao.usuario.registrado` |
+| `fiap_x.upload.video.aceito` | `@Properties.eventName:upload.video.aceito` |
+| `fiap_x.upload.triagem.rejeitada` | `@Properties.eventName:upload.triagem.rejeitada` |
+| `fiap_x.processamento.job.sucesso` | `@Properties.eventName:processamento.job.sucesso` |
+| `fiap_x.processamento.job.falha` | `@Properties.eventName:processamento.job.falha` |
+| `fiap_x.processamento.job.cancelado` | `@Properties.eventName:processamento.job.cancelado` |
+| `fiap_x.notificacao.email.enviado` | `@Properties.eventName:notificacao.email.enviado` |
+| `fiap_x.notificacao.email.envio_falhou` | `@Properties.eventName:notificacao.email.envio_falhou` |
 
 Tipo sugerido: count a partir de logs.
 
 ### Tempos (distribution)
 
-Métricas do tipo **distribution** sobre a propriedade numérica `@duracaoSegundos` (criar a faceta como medida, unidade segundo, e habilitar percentis):
+Métricas do tipo **distribution** sobre a propriedade numérica `@Properties.duracaoSegundos` (com percentis habilitados):
 
 | Métrica | Filtro | Significado |
 |---------|--------|-------------|
-| `fiap_x.upload.video.duracao_total` | `@eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
-| `fiap_x.processamento.job.duracao` | `@eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
+| `fiap_x.upload.video.duracao_total` | `@Properties.eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
+| `fiap_x.processamento.job.duracao` | `@Properties.eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
 
 ## Dashboards
 
