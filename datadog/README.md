@@ -7,7 +7,7 @@ Artefatos as-code de observabilidade ([RNF21](../especificacao/03_requisitos-nao
 | Pasta | Conteúdo |
 |-------|----------|
 | [dashboards/](dashboards/) | [Técnico](dashboards/dashboard-tecnico.json) e [negócio](dashboards/dashboard-negocio.json) |
-| [monitores/](monitores/) | API, worker, DLQ e fila Pub/Sub (ver [monitores/README.md](monitores/README.md)) |
+| [monitores/](monitores/) | Cinco monitores multi alert: API, worker, fila e DLQ Pub/Sub |
 
 ## Correlação e PII
 
@@ -48,7 +48,19 @@ Template variable sugerida após import: `env` (default `prod`).
 
 ## Monitores
 
-Ver [monitores/README.md](monitores/README.md). Substitua `@webhook-fiap-x-placeholder` pelo handle real da conta (Slack/e-mail). Limiares pensados para janela de demo com pouco tráfego — ajuste se necessário.
+Todos são **multi alert**: um monitor cobre todos os serviços e dispara um alerta por grupo.
+
+| Arquivo | Grupo | Condição |
+|---------|-------|----------|
+| `api-taxa-de-erro.json` | `service` (APIs, `env:prod`) | erros / requisições > 5% em 5 min |
+| `api-latencia-p95.json` | `service` (APIs, `env:prod`) | p95 > 2s em 10 min |
+| `worker-logs-de-erro.json` | `service` (`*-worker`, `env:prod`) | ≥ 1 log `status:error` em 5 min |
+| `pubsub-fila.json` | `subscription_id` | `num_undelivered_messages` > 50 em 10 min |
+| `pubsub-dlq.json` | `topic_id` (`*-dlq`) | publicação > 0 em 5 min |
+
+APIs: `autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`. Workers: `upload-worker`, `processamento-worker`, `notificacao-worker`.
+
+Substitua `@webhook-fiap-x-placeholder` pelo handle real da conta (Slack/e-mail). Limiares pensados para janela de demo com pouco tráfego — ajuste se necessário.
 
 ## Pré-requisito GCP
 
