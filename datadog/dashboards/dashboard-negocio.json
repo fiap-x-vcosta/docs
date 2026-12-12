@@ -535,8 +535,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
-              "custom_unit": "s",
+              "autoscale": true,
               "precision": 1,
               "requests": [
                 {
@@ -571,8 +570,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
-              "custom_unit": "s",
+              "autoscale": true,
               "precision": 1,
               "requests": [
                 {
@@ -603,7 +601,7 @@
           },
           {
             "definition": {
-              "title": "Tempo total e só de processamento (s)",
+              "title": "Tempo total e só de processamento",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -669,7 +667,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
+              "autoscale": true,
               "custom_unit": "x",
               "precision": 2,
               "requests": [
@@ -705,7 +703,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
+              "autoscale": true,
               "custom_unit": "x",
               "precision": 2,
               "requests": [
@@ -803,7 +801,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
+              "autoscale": true,
               "custom_unit": "s/MB",
               "precision": 2,
               "requests": [
@@ -839,7 +837,7 @@
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
+              "autoscale": true,
               "custom_unit": "s/MB",
               "precision": 2,
               "requests": [
