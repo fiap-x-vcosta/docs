@@ -1,8 +1,1668 @@
 {
-  "title": "FIAP X — Técnico (placeholder)",
-  "description": "Seção por API/worker: hits, taxa de erro, latência p95/p99, runtime. Widgets serão preenchidos na continuação da observabilidade. Serviços: autenticacao-service, upload-service, upload-worker, processamento-api, processamento-worker, bff-service, notificacao-service, notificacao-worker.",
-  "widgets": [],
+  "title": "FIAP X — Técnico",
+  "description": "Golden metrics por API/worker (APM + logs). Pré-req: sidecars Datadog, DD_ENV=prod, integração GCP para Pub/Sub, Cloud SQL, Memorystore e Cloud Storage. Tempos médios de negócio ficam no dashboard de negócio.",
+  "widgets": [
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Monitores",
+        "background_color": "gray",
+        "widgets": [
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Monitores FIAP X",
+              "title_size": "16",
+              "title_align": "left",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "query": "tag:fiap-x",
+              "sort": "status,asc",
+              "summary_type": "monitors"
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 12,
+        "height": 4
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "API — autenticacao-service",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Hits",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:autenticacao-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hits",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Taxa de erro (erros / hits)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.errors{service:autenticacao-service,env:prod}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:autenticacao-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "hits",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Latência p95 / p99",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "p95:trace.aspnet_core.request{service:autenticacao-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "p99:trace.aspnet_core.request{service:autenticacao-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "p95",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "p99",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Runtime .NET (GC / threads se disponíveis)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.gc.heap_size{service:autenticacao-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.threads.count{service:autenticacao-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "gc.heap",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "threads",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "vivid_blue"
+      },
+      "layout": {
+        "x": 0,
+        "y": 4,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "API — upload-service",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Hits",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:upload-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hits",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Taxa de erro (erros / hits)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.errors{service:upload-service,env:prod}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:upload-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "hits",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Latência p95 / p99",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "p95:trace.aspnet_core.request{service:upload-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "p99:trace.aspnet_core.request{service:upload-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "p95",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "p99",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Runtime .NET (GC / threads se disponíveis)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.gc.heap_size{service:upload-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.threads.count{service:upload-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "gc.heap",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "threads",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "vivid_purple"
+      },
+      "layout": {
+        "x": 0,
+        "y": 9,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "API — processamento-api",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Hits",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:processamento-api,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hits",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Taxa de erro (erros / hits)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.errors{service:processamento-api,env:prod}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:processamento-api,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "hits",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Latência p95 / p99",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "p95:trace.aspnet_core.request{service:processamento-api,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "p99:trace.aspnet_core.request{service:processamento-api,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "p95",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "p99",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Runtime .NET (GC / threads se disponíveis)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.gc.heap_size{service:processamento-api,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.threads.count{service:processamento-api,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "gc.heap",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "threads",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "vivid_pink"
+      },
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "API — bff-service",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Hits",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:bff-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hits",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Taxa de erro (erros / hits)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.errors{service:bff-service,env:prod}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:bff-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "hits",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Latência p95 / p99",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "p95:trace.aspnet_core.request{service:bff-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "p99:trace.aspnet_core.request{service:bff-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "p95",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "p99",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Runtime .NET (GC / threads se disponíveis)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.gc.heap_size{service:bff-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.threads.count{service:bff-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "gc.heap",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "threads",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "vivid_orange"
+      },
+      "layout": {
+        "x": 0,
+        "y": 19,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "API — notificacao-service",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Hits",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:notificacao-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hits",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Taxa de erro (erros / hits)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.errors{service:notificacao-service,env:prod}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:trace.aspnet_core.request.hits{service:notificacao-service,env:prod}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "hits",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Latência p95 / p99",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "p95:trace.aspnet_core.request{service:notificacao-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "p99:trace.aspnet_core.request{service:notificacao-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "p95",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "p99",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Runtime .NET (GC / threads se disponíveis)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.gc.heap_size{service:notificacao-service,env:prod}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.threads.count{service:notificacao-service,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "gc.heap",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "threads",
+                      "formula": "query2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "vivid_green"
+      },
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 12,
+        "height": 5
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Workers",
+        "background_color": "vivid_yellow",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Logs de erro — upload-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "logs",
+                      "search": {
+                        "query": "service:upload-worker env:prod status:error"
+                      },
+                      "indexes": [
+                        "*"
+                      ],
+                      "group_by": [],
+                      "compute": {
+                        "aggregation": "count"
+                      },
+                      "storage": "hot"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Logs de erro — processamento-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "logs",
+                      "search": {
+                        "query": "service:processamento-worker env:prod status:error"
+                      },
+                      "indexes": [
+                        "*"
+                      ],
+                      "group_by": [],
+                      "compute": {
+                        "aggregation": "count"
+                      },
+                      "storage": "hot"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Logs de erro — notificacao-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "logs",
+                      "search": {
+                        "query": "service:notificacao-worker env:prod status:error"
+                      },
+                      "indexes": [
+                        "*"
+                      ],
+                      "group_by": [],
+                      "compute": {
+                        "aggregation": "count"
+                      },
+                      "storage": "hot"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "erros",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 29,
+        "width": 12,
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Pub/Sub — filas e DLQ",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Mensagens não entregues (subscriptions)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:processamento-upload-video-atualizado}"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:processamento-cancelamento-solicitado}"
+                    },
+                    {
+                      "name": "query3",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:upload-processamento-video-atualizado}"
+                    },
+                    {
+                      "name": "query4",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:notificacao-upload-video-atualizado}"
+                    },
+                    {
+                      "name": "query5",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta,subscription_id:notificacao-processamento-video-atualizado}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "processamento-upload-video-atualizado",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "processamento-cancelamento-solicitado",
+                      "formula": "query2"
+                    },
+                    {
+                      "alias": "upload-processamento-video-atualizado",
+                      "formula": "query3"
+                    },
+                    {
+                      "alias": "notificacao-upload-video-atualizado",
+                      "formula": "query4"
+                    },
+                    {
+                      "alias": "notificacao-processamento-video-atualizado",
+                      "formula": "query5"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Publicações em tópicos DLQ",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.pubsub.topic.send_request_count{project_id:fiap-x-vcosta,topic_id:upload-processamento-video-atualizado-dlq}.as_count()"
+                    },
+                    {
+                      "name": "query2",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.pubsub.topic.send_request_count{project_id:fiap-x-vcosta,topic_id:processamento-upload-video-atualizado-dlq}.as_count()"
+                    },
+                    {
+                      "name": "query3",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.pubsub.topic.send_request_count{project_id:fiap-x-vcosta,topic_id:processamento-cancelamento-solicitado-dlq}.as_count()"
+                    },
+                    {
+                      "name": "query4",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.pubsub.topic.send_request_count{project_id:fiap-x-vcosta,topic_id:notificacao-upload-video-atualizado-dlq}.as_count()"
+                    },
+                    {
+                      "name": "query5",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.pubsub.topic.send_request_count{project_id:fiap-x-vcosta,topic_id:notificacao-processamento-video-atualizado-dlq}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "upload-processamento-video-atualizado-dlq",
+                      "formula": "query1"
+                    },
+                    {
+                      "alias": "processamento-upload-video-atualizado-dlq",
+                      "formula": "query2"
+                    },
+                    {
+                      "alias": "processamento-cancelamento-solicitado-dlq",
+                      "formula": "query3"
+                    },
+                    {
+                      "alias": "notificacao-upload-video-atualizado-dlq",
+                      "formula": "query4"
+                    },
+                    {
+                      "alias": "notificacao-processamento-video-atualizado-dlq",
+                      "formula": "query5"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Idade da mensagem mais antiga (s)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "max:gcp.pubsub.subscription.oldest_unacked_message_age{project_id:fiap-x-vcosta} by {subscription_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "idade",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "blue"
+      },
+      "layout": {
+        "x": 0,
+        "y": 32,
+        "width": 12,
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Cloud SQL — instâncias",
+        "widgets": [
+          {
+            "definition": {
+              "title": "CPU (fração 0–1) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.cpu.utilization{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "cpu",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Conexões ativas (Postgres) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.postgresql.num_backends{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "conexoes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Memória (fração 0–1) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.memory.utilization{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "memoria",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "purple"
+      },
+      "layout": {
+        "x": 0,
+        "y": 35,
+        "width": 12,
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Memorystore (Redis do bff)",
+        "background_color": "pink",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Uso de memória (fração 0–1)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.stats.memory.usage_ratio{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "memoria",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Clientes conectados",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.clients.connected{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "clientes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Cache hit ratio (fração 0–1)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.stats.cache_hit_ratio{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hit_ratio",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 38,
+        "width": 12,
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Cloud Storage",
+        "background_color": "orange",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Requisições por bucket",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.gcs.api.request_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "requisicoes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Bytes enviados (egress) por bucket",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.gcs.network.sent_bytes_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "bytes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tamanho total por bucket (bytes)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.gcs.storage.total_bytes{project_id:fiap-x-vcosta} by {bucket_name}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "tamanho",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 41,
+        "width": 12,
+        "height": 3
+      }
+    }
+  ],
   "layout_type": "ordered",
-  "reflow_type": "auto",
-  "tags": ["fiap-x", "tecnico"]
+  "reflow_type": "fixed",
+  "tags": [
+    "team:fiap-x"
+  ]
 }

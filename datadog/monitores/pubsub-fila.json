@@ -1,0 +1,22 @@
+{
+  "name": "Pub/Sub — fila grande por subscription",
+  "type": "query alert",
+  "query": "avg(last_10m):avg:gcp.pubsub.subscription.num_undelivered_messages{project_id:fiap-x-vcosta} by {subscription_id} > 50",
+  "message": "Subscription `{{subscription_id.name}}` com mais de 50 mensagens não entregues (média 10 min).\n\n@webhook-fiap-x-placeholder",
+  "tags": [
+    "fiap-x",
+    "pubsub",
+    "fila"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 50
+    },
+    "notify_no_data": false,
+    "require_full_window": false,
+    "include_tags": true,
+    "new_host_delay": 300,
+    "evaluation_delay": 60
+  },
+  "priority": 3
+}

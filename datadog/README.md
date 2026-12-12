@@ -6,8 +6,8 @@ Artefatos as-code de observabilidade ([RNF21](../especificacao/03_requisitos-nao
 
 | Pasta | Conteúdo |
 |-------|----------|
-| [dashboards/](dashboards/) | Dashboard técnico e de negócio (placeholders até o preenchimento dos widgets) |
-| [monitores/](monitores/) | Monitores de API, worker, DLQ e fila Pub/Sub |
+| [dashboards/](dashboards/) | [Técnico](dashboards/dashboard-tecnico.json) e [negócio](dashboards/dashboard-negocio.json) |
+| [monitores/](monitores/) | Cinco monitores multi alert: API, worker, fila e DLQ Pub/Sub |
 
 ## Correlação e PII
 
@@ -24,7 +24,7 @@ Busca no Log Explorer (exemplos): `@correlationId:…`, `@userId:…`, `@videoId
 
 ## Log-based metrics (negócio)
 
-Criar na conta Datadog (UI/API) a partir dos `eventName` emitidos pelos serviços. Nomes sugeridos:
+Criar na conta Datadog (UI/API) **antes** de importar o dashboard de negócio. Nomes usados nos widgets:
 
 | Métrica | Filtro (ideia) |
 |---------|----------------|
@@ -37,24 +37,50 @@ Criar na conta Datadog (UI/API) a partir dos `eventName` emitidos pelos serviço
 | `fiap_x.notificacao.email.enviado` | `@eventName:notificacao.email.enviado` |
 | `fiap_x.notificacao.email.envio_falhou` | `@eventName:notificacao.email.envio_falhou` |
 
-Tempos médios (upload → zip, duração de job): só entram no dashboard de negócio se a métrica existir; caso contrário o widget fica omitido e a limitação fica anotada no JSON/`description`.
+Tipo sugerido: count a partir de logs.
 
-## Monitores previstos
+### Tempos (distribution)
 
-- **API** (`autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`): taxa de erro; latência p95
-- **Worker** (`upload-worker`, `processamento-worker`, `notificacao-worker`): logs de erro
-- **Pub/Sub:** DLQ com mensagens; fila grande (`num_undelivered_messages` nas subscriptions)
+Métricas do tipo **distribution** sobre a propriedade numérica `@duracaoSegundos` (criar a faceta como medida, unidade segundo, e habilitar percentis):
+
+| Métrica | Filtro | Significado |
+|---------|--------|-------------|
+| `fiap_x.upload.video.duracao_total` | `@eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
+| `fiap_x.processamento.job.duracao` | `@eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
+
+## Dashboards
+
+- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
+- **Negócio:** contagens via métricas `fiap_x.*` acima.
+
+Template variable sugerida após import: `env` (default `prod`).
+
+## Monitores
+
+Todos são **multi alert**: um monitor cobre todos os serviços e dispara um alerta por grupo.
+
+| Arquivo | Grupo | Condição |
+|---------|-------|----------|
+| `api-taxa-de-erro.json` | `service` (APIs, `env:prod`) | erros / requisições > 5% em 5 min |
+| `api-latencia-p95.json` | `service` (APIs, `env:prod`) | p95 > 2s em 10 min |
+| `worker-logs-de-erro.json` | `service` (`*-worker`, `env:prod`) | ≥ 1 log `status:error` em 5 min |
+| `pubsub-fila.json` | `subscription_id` | `num_undelivered_messages` > 50 em 10 min |
+| `pubsub-dlq.json` | `topic_id` (`*-dlq`) | publicação > 0 em 5 min |
+
+APIs: `autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`. Workers: `upload-worker`, `processamento-worker`, `notificacao-worker`.
+
+Substitua `@webhook-fiap-x-placeholder` pelo handle real da conta (Slack/e-mail). Limiares pensados para janela de demo com pouco tráfego — ajuste se necessário.
 
 ## Pré-requisito GCP
 
-Monitores de DLQ e fila usam métricas do Pub/Sub. É necessário a **integração Google Cloud** na conta Datadog com o projeto `fiap-x-vcosta` e permissão de leitura das métricas Pub/Sub. Sem a integração, validar DLQ/fila na janela via console GCP.
+Os monitores de DLQ e fila e os blocos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage do dashboard técnico usam métricas do GCP. É necessário a **integração Google Cloud** na conta Datadog com o projeto `fiap-x-vcosta`, com **Cloud Pub/Sub**, **Cloud SQL**, **Cloud Memorystore for Redis** e **Cloud Storage** habilitados na coleta de métricas. Sem a integração, valide DLQ/fila na janela via console GCP.
 
 ## Importação
 
-1. Conta Datadog com `DD_API_KEY` / Application Key de escrita (não versionar keys neste repo).
-2. Dashboards: UI → New Dashboard → Import dashboard JSON, ou API `POST /api/v1/dashboard`.
-3. Monitores: UI → New Monitor → import/JSON, ou API `POST /api/v1/monitor`.
-4. Criar as log-based metrics da tabela acima antes de popular widgets de negócio que as referenciem.
-5. Ajustar limiares na janela de demo (tráfego baixo).
+1. Conta Datadog com API Key + Application Key de escrita (não versionar keys neste repo).
+2. Criar as log-based metrics da tabela.
+3. Dashboards: UI → New Dashboard → Import dashboard JSON, ou `POST /api/v1/dashboard` com o corpo do arquivo.
+4. Monitores: `POST /api/v1/monitor` para cada um dos 5 arquivos em `monitores/*.json`.
+5. Validar na janela `demo-up` (`DD_ENV=prod`) e ajustar limiares.
 
 Sidecars APM, `DD_SERVICE` e deploy com `DD_API_KEY` vivem nos repositórios de cada serviço e no reusable `deploy` de `actions` — não neste repo.

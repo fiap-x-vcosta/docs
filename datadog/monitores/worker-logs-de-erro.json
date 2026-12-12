@@ -1,0 +1,21 @@
+{
+  "name": "Worker — logs de erro por serviço",
+  "type": "log alert",
+  "query": "logs(\"env:prod status:error service:*-worker\").index(\"*\").rollup(\"count\").by(\"service\").last(\"5m\") > 0",
+  "message": "Um ou mais logs de erro em `{{service.name}}` (env:prod) nos últimos 5 minutos.\n\n@webhook-fiap-x-placeholder",
+  "tags": [
+    "fiap-x",
+    "worker",
+    "logs-de-erro"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 0
+    },
+    "enable_logs_sample": false,
+    "notify_audit": false,
+    "include_tags": true,
+    "groupby_simple_monitor": false
+  },
+  "priority": 3
+}
