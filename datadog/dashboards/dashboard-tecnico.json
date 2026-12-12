@@ -1,7 +1,45 @@
 {
   "title": "FIAP X — Técnico",
-  "description": "Golden metrics por API/worker (APM + logs). Pré-req: sidecars Datadog, DD_ENV=prod, integração GCP para Pub/Sub e Cloud SQL. Tempos médios de negócio ficam no dashboard de negócio.",
+  "description": "Golden metrics por API/worker (APM + logs). Pré-req: sidecars Datadog, DD_ENV=prod, integração GCP para Pub/Sub, Cloud SQL, Memorystore e Cloud Storage. Tempos médios de negócio ficam no dashboard de negócio.",
   "widgets": [
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Monitores",
+        "background_color": "gray",
+        "widgets": [
+          {
+            "definition": {
+              "type": "manage_status",
+              "title": "Monitores FIAP X",
+              "title_size": "16",
+              "title_align": "left",
+              "display_format": "countsAndList",
+              "color_preference": "text",
+              "hide_zero_counts": true,
+              "show_last_triggered": false,
+              "show_priority": false,
+              "query": "tag:fiap-x",
+              "sort": "status,asc",
+              "summary_type": "monitors"
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 3
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 12,
+        "height": 4
+      }
+    },
     {
       "definition": {
         "type": "group",
@@ -40,7 +78,7 @@
               "x": 0,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -84,7 +122,7 @@
               "x": 6,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -126,9 +164,9 @@
             },
             "layout": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -170,9 +208,9 @@
             },
             "layout": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           }
         ],
@@ -180,9 +218,9 @@
       },
       "layout": {
         "x": 0,
-        "y": 0,
+        "y": 4,
         "width": 12,
-        "height": 7
+        "height": 5
       }
     },
     {
@@ -223,7 +261,7 @@
               "x": 0,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -267,7 +305,7 @@
               "x": 6,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -309,9 +347,9 @@
             },
             "layout": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -353,9 +391,9 @@
             },
             "layout": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           }
         ],
@@ -363,9 +401,9 @@
       },
       "layout": {
         "x": 0,
-        "y": 7,
+        "y": 9,
         "width": 12,
-        "height": 7
+        "height": 5
       }
     },
     {
@@ -406,7 +444,7 @@
               "x": 0,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -450,7 +488,7 @@
               "x": 6,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -492,9 +530,9 @@
             },
             "layout": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -536,9 +574,9 @@
             },
             "layout": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           }
         ],
@@ -548,7 +586,7 @@
         "x": 0,
         "y": 14,
         "width": 12,
-        "height": 7
+        "height": 5
       }
     },
     {
@@ -589,7 +627,7 @@
               "x": 0,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -633,7 +671,7 @@
               "x": 6,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -675,9 +713,9 @@
             },
             "layout": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -719,9 +757,9 @@
             },
             "layout": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           }
         ],
@@ -729,9 +767,9 @@
       },
       "layout": {
         "x": 0,
-        "y": 21,
+        "y": 19,
         "width": 12,
-        "height": 7
+        "height": 5
       }
     },
     {
@@ -772,7 +810,7 @@
               "x": 0,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -816,7 +854,7 @@
               "x": 6,
               "y": 0,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -858,9 +896,9 @@
             },
             "layout": {
               "x": 0,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -902,9 +940,9 @@
             },
             "layout": {
               "x": 6,
-              "y": 3,
+              "y": 2,
               "width": 6,
-              "height": 3
+              "height": 2
             }
           }
         ],
@@ -912,9 +950,9 @@
       },
       "layout": {
         "x": 0,
-        "y": 28,
+        "y": 24,
         "width": 12,
-        "height": 7
+        "height": 5
       }
     },
     {
@@ -965,7 +1003,7 @@
               "x": 0,
               "y": 0,
               "width": 4,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -1009,7 +1047,7 @@
               "x": 4,
               "y": 0,
               "width": 4,
-              "height": 3
+              "height": 2
             }
           },
           {
@@ -1053,16 +1091,16 @@
               "x": 8,
               "y": 0,
               "width": 4,
-              "height": 3
+              "height": 2
             }
           }
         ]
       },
       "layout": {
         "x": 0,
-        "y": 35,
+        "y": 29,
         "width": 12,
-        "height": 4
+        "height": 3
       }
     },
     {
@@ -1138,8 +1176,8 @@
             "layout": {
               "x": 0,
               "y": 0,
-              "width": 6,
-              "height": 3
+              "width": 4,
+              "height": 2
             }
           },
           {
@@ -1207,19 +1245,55 @@
               ]
             },
             "layout": {
-              "x": 6,
+              "x": 4,
               "y": 0,
-              "width": 6,
-              "height": 3
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Idade da mensagem mais antiga (s)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "max:gcp.pubsub.subscription.oldest_unacked_message_age{project_id:fiap-x-vcosta} by {subscription_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "idade",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "blue"
       },
       "layout": {
         "x": 0,
-        "y": 39,
+        "y": 32,
         "width": 12,
-        "height": 4
+        "height": 3
       }
     },
     {
@@ -1259,8 +1333,8 @@
             "layout": {
               "x": 0,
               "y": 0,
-              "width": 6,
-              "height": 3
+              "width": 4,
+              "height": 2
             }
           },
           {
@@ -1292,19 +1366,297 @@
               ]
             },
             "layout": {
-              "x": 6,
+              "x": 4,
               "y": 0,
-              "width": 6,
-              "height": 3
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Memória (fração 0–1) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.memory.utilization{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "memoria",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ],
+        "background_color": "purple"
+      },
+      "layout": {
+        "x": 0,
+        "y": 35,
+        "width": 12,
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Memorystore (Redis do bff)",
+        "background_color": "pink",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Uso de memória (fração 0–1)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.stats.memory.usage_ratio{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "memoria",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Clientes conectados",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.clients.connected{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "clientes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Cache hit ratio (fração 0–1)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.redis.stats.cache_hit_ratio{project_id:fiap-x-vcosta} by {instance_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "hit_ratio",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
             }
           }
         ]
       },
       "layout": {
         "x": 0,
-        "y": 43,
+        "y": 38,
         "width": 12,
-        "height": 4
+        "height": 3
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Cloud Storage",
+        "background_color": "orange",
+        "widgets": [
+          {
+            "definition": {
+              "title": "Requisições por bucket",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.gcs.api.request_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "requisicoes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Bytes enviados (egress) por bucket",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "bars",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "sum:gcp.gcs.network.sent_bytes_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "bytes",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tamanho total por bucket (bytes)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.gcs.storage.total_bytes{project_id:fiap-x-vcosta} by {bucket_name}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "tamanho",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          }
+        ]
+      },
+      "layout": {
+        "x": 0,
+        "y": 41,
+        "width": 12,
+        "height": 3
       }
     }
   ],
