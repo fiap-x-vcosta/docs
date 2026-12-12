@@ -48,6 +48,17 @@ Métricas do tipo **distribution** sobre a propriedade numérica `@Properties.du
 | `fiap_x.upload.video.duracao_total` | `@Properties.eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
 | `fiap_x.processamento.job.duracao` | `@Properties.eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
 
+### Tempos normalizados (distribution)
+
+Métricas do tipo **distribution** (com percentis) que dividem o tempo pela duração ou pelo tamanho do vídeo:
+
+| Métrica | Filtro | Propriedade | Significado |
+|---------|--------|-------------|-------------|
+| `fiap_x.upload.video.razao_duracao` | `@Properties.eventName:upload.video.concluido` | `@Properties.razaoPorDuracaoVideo` | Tempo upload → zip ÷ duração do vídeo |
+| `fiap_x.upload.video.segundos_por_mb` | `@Properties.eventName:upload.video.concluido` | `@Properties.segundosPorMb` | Tempo upload → zip por MB de vídeo |
+| `fiap_x.processamento.job.razao_duracao` | `@Properties.eventName:processamento.job.sucesso` | `@Properties.razaoPorDuracaoVideo` | Tempo do job ÷ duração do vídeo |
+| `fiap_x.processamento.job.segundos_por_mb` | `@Properties.eventName:processamento.job.sucesso` | `@Properties.segundosPorMb` | Tempo do job por MB de vídeo |
+
 ## Dashboards
 
 - **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
