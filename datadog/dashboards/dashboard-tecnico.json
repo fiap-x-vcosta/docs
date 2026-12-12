@@ -1561,7 +1561,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:gcp.gcs.api.request_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                      "query": "sum:gcp.storage.api.request_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
                     }
                   ],
                   "formulas": [
@@ -1596,7 +1596,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:gcp.gcs.network.sent_bytes_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
+                      "query": "sum:gcp.storage.network.sent_bytes_count{project_id:fiap-x-vcosta} by {bucket_name}.as_count()"
                     }
                   ],
                   "formulas": [
@@ -1631,7 +1631,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "avg:gcp.gcs.storage.total_bytes{project_id:fiap-x-vcosta} by {bucket_name}"
+                      "query": "avg:gcp.storage.storage.v2.total_bytes{project_id:fiap-x-vcosta} by {bucket_name}"
                     }
                   ],
                   "formulas": [
