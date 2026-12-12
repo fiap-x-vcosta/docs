@@ -4,16 +4,6 @@
   "widgets": [
     {
       "definition": {
-        "type": "note",
-        "content": "**FIAP X — Negócio**\n\nWidgets usam **log-based metrics** `fiap_x.*` (criar antes na conta Datadog — ver README).\n**Limitação:** tempos médios (upload→zip / duração do job) **não** estão neste JSON; exigem métrica de duração ainda não emitida no MVP.",
-        "background_color": "yellow",
-        "font_size": "14",
-        "text_align": "left",
-        "show_tick": false
-      }
-    },
-    {
-      "definition": {
         "type": "group",
         "layout_type": "ordered",
         "title": "Autenticação",
@@ -45,6 +35,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -74,9 +70,22 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 0,
+              "width": 10,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_blue"
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 12,
+        "height": 3
       }
     },
     {
@@ -112,6 +121,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -141,6 +156,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -179,9 +200,22 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 8,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_purple"
+      },
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 12,
+        "height": 3
       }
     },
     {
@@ -217,6 +251,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -246,6 +286,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -275,6 +321,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -322,9 +374,22 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_orange"
+      },
+      "layout": {
+        "x": 0,
+        "y": 6,
+        "width": 12,
+        "height": 3
       }
     },
     {
@@ -360,6 +425,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -389,6 +460,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 0,
+              "width": 2,
+              "height": 2
             }
           },
           {
@@ -427,14 +504,27 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 8,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_green"
+      },
+      "layout": {
+        "x": 0,
+        "y": 9,
+        "width": 12,
+        "height": 3
       }
     }
   ],
   "layout_type": "ordered",
-  "reflow_type": "auto",
+  "reflow_type": "fixed",
   "tags": [
     "team:fiap-x"
   ]
