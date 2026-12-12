@@ -4,16 +4,6 @@
   "widgets": [
     {
       "definition": {
-        "type": "note",
-        "content": "**FIAP X — Técnico**\n\nFiltro sugerido: `env:prod`. Métricas APM (`trace.aspnet_core.request.*`) para APIs; workers via logs `status:error` / spans internos quando existirem.\nMonitores: ver pasta `datadog/monitores/`.",
-        "background_color": "yellow",
-        "font_size": "14",
-        "text_align": "left",
-        "show_tick": false
-      }
-    },
-    {
-      "definition": {
         "type": "group",
         "layout_type": "ordered",
         "title": "API — autenticacao-service",
@@ -45,6 +35,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -83,6 +79,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -121,6 +123,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -159,9 +167,16 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_blue"
       }
     },
     {
@@ -197,6 +212,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -235,6 +256,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -273,6 +300,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -311,9 +344,16 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_purple"
       }
     },
     {
@@ -349,6 +389,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -387,6 +433,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -425,6 +477,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -463,9 +521,16 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_pink"
       }
     },
     {
@@ -501,6 +566,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -539,6 +610,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -577,6 +654,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -615,9 +698,16 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_orange"
       }
     },
     {
@@ -653,6 +743,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -691,6 +787,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -729,6 +831,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           },
           {
@@ -767,20 +875,28 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 2,
+              "width": 6,
+              "height": 2
             }
           }
-        ]
+        ],
+        "background_color": "vivid_green"
       }
     },
     {
       "definition": {
         "type": "group",
         "layout_type": "ordered",
-        "title": "Worker — upload-worker",
+        "title": "Workers",
+        "background_color": "vivid_yellow",
         "widgets": [
           {
             "definition": {
-              "title": "Logs de erro",
+              "title": "Logs de erro — upload-worker",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -814,20 +930,17 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 3
             }
-          }
-        ]
-      }
-    },
-    {
-      "definition": {
-        "type": "group",
-        "layout_type": "ordered",
-        "title": "Worker — processamento-worker",
-        "widgets": [
+          },
           {
             "definition": {
-              "title": "Logs de erro",
+              "title": "Logs de erro — processamento-worker",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -861,20 +974,17 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 3
             }
-          }
-        ]
-      }
-    },
-    {
-      "definition": {
-        "type": "group",
-        "layout_type": "ordered",
-        "title": "Worker — notificacao-worker",
-        "widgets": [
+          },
           {
             "definition": {
-              "title": "Logs de erro",
+              "title": "Logs de erro — notificacao-worker",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -908,6 +1018,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 8,
+              "y": 0,
+              "width": 4,
+              "height": 3
             }
           }
         ]
@@ -982,6 +1098,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 3
             }
           },
           {
@@ -1047,6 +1169,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 3
             }
           }
         ]
@@ -1085,6 +1213,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 3
             }
           },
           {
@@ -1114,6 +1248,12 @@
                   ]
                 }
               ]
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 3
             }
           }
         ]
