@@ -41,7 +41,7 @@ Tipo sugerido: count a partir de logs. **Tempos médios** (upload → zip, dura�
 
 ## Dashboards
 
-- **Técnico:** grupo por API (`trace.aspnet_core.request.*` + runtime) e por worker (logs `status:error`); bloco Pub/Sub (fila + DLQ); bloco Cloud SQL (CPU e conexões por instância).
+- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
 - **Negócio:** contagens via métricas `fiap_x.*` acima.
 
 Template variable sugerida após import: `env` (default `prod`).
@@ -64,7 +64,7 @@ Substitua `@webhook-fiap-x-placeholder` pelo handle real da conta (Slack/e-mail)
 
 ## Pré-requisito GCP
 
-Monitores de DLQ e fila e o bloco Cloud SQL do dashboard técnico usam métricas do GCP. É necessário a **integração Google Cloud** na conta Datadog com o projeto `fiap-x-vcosta`, com **Cloud Pub/Sub** e **Cloud SQL** habilitados na coleta de métricas. Sem a integração, valide DLQ/fila na janela via console GCP.
+Os monitores de DLQ e fila e os blocos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage do dashboard técnico usam métricas do GCP. É necessário a **integração Google Cloud** na conta Datadog com o projeto `fiap-x-vcosta`, com **Cloud Pub/Sub**, **Cloud SQL**, **Cloud Memorystore for Redis** e **Cloud Storage** habilitados na coleta de métricas. Sem a integração, valide DLQ/fila na janela via console GCP.
 
 ## Importação
 
