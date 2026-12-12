@@ -37,7 +37,16 @@ Criar na conta Datadog (UI/API) **antes** de importar o dashboard de negócio. N
 | `fiap_x.notificacao.email.enviado` | `@eventName:notificacao.email.enviado` |
 | `fiap_x.notificacao.email.envio_falhou` | `@eventName:notificacao.email.envio_falhou` |
 
-Tipo sugerido: count a partir de logs. **Tempos médios** (upload → zip, duração de job) **não** estão no dashboard de negócio do MVP (sem histograma de duração no código).
+Tipo sugerido: count a partir de logs.
+
+### Tempos (distribution)
+
+Métricas do tipo **distribution** sobre a propriedade numérica `@duracaoSegundos` (criar a faceta como medida, unidade segundo, e habilitar percentis):
+
+| Métrica | Filtro | Significado |
+|---------|--------|-------------|
+| `fiap_x.upload.video.duracao_total` | `@eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
+| `fiap_x.processamento.job.duracao` | `@eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
 
 ## Dashboards
 
