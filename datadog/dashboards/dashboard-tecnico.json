@@ -1,6 +1,6 @@
 {
   "title": "FIAP X — Técnico",
-  "description": "Golden metrics por API/worker (APM + logs). Pré-req: sidecars Datadog, DD_ENV=prod, integração GCP para Pub/Sub. Tempos médios de negócio ficam no dashboard de negócio.",
+  "description": "Golden metrics por API/worker (APM + logs). Pré-req: sidecars Datadog, DD_ENV=prod, integração GCP para Pub/Sub e Cloud SQL. Tempos médios de negócio ficam no dashboard de negócio.",
   "widgets": [
     {
       "definition": {
@@ -1130,6 +1130,73 @@
                     {
                       "alias": "notificacao-processamento-video-atualizado-dlq",
                       "formula": "query5"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "definition": {
+        "type": "group",
+        "layout_type": "ordered",
+        "title": "Cloud SQL — instâncias",
+        "widgets": [
+          {
+            "definition": {
+              "title": "CPU (fração 0–1) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.cpu.utilization{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "cpu",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "definition": {
+              "title": "Conexões ativas (Postgres) por instância",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:gcp.cloudsql.database.postgresql.num_backends{project_id:fiap-x-vcosta} by {database_id}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "conexoes",
+                      "formula": "query1"
                     }
                   ]
                 }
