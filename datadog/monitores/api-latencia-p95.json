@@ -1,0 +1,22 @@
+{
+  "name": "API — latência p95 por serviço",
+  "type": "query alert",
+  "query": "avg(last_10m):p95:trace.aspnet_core.request{env:prod,!service:*-worker} by {service} > 2",
+  "message": "Latência p95 acima de 2s em `{{service.name}}` (env:prod) nos últimos 10 minutos.\n\n@webhook-fiap-x-placeholder",
+  "tags": [
+    "fiap-x",
+    "api",
+    "latencia"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 2.0
+    },
+    "notify_no_data": false,
+    "require_full_window": false,
+    "include_tags": true,
+    "new_host_delay": 300,
+    "evaluation_delay": 60
+  },
+  "priority": 3
+}

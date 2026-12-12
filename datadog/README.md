@@ -59,7 +59,7 @@ Monitores de DLQ e fila e o bloco Cloud SQL do dashboard técnico usam métricas
 1. Conta Datadog com API Key + Application Key de escrita (não versionar keys neste repo).
 2. Criar as log-based metrics da tabela.
 3. Dashboards: UI → New Dashboard → Import dashboard JSON, ou `POST /api/v1/dashboard` com o corpo do arquivo.
-4. Monitores: `POST /api/v1/monitor` por arquivo em `monitores/*.json` (exceto este README).
+4. Monitores: `POST /api/v1/monitor` para cada um dos 5 arquivos em `monitores/*.json`.
 5. Validar na janela `demo-up` (`DD_ENV=prod`) e ajustar limiares.
 
 Sidecars APM, `DD_SERVICE` e deploy com `DD_API_KEY` vivem nos repositórios de cada serviço e no reusable `deploy` de `actions` — não neste repo.
