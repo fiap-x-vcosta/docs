@@ -50,7 +50,7 @@ Métricas do tipo **distribution** sobre a propriedade numérica `@Properties.du
 
 ## Dashboards
 
-- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
+- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (uma linha por worker: CPU, RAM e logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
 - **Negócio:** contagens via métricas `fiap_x.*` acima.
 
 Template variable sugerida após import: `env` (default `prod`).

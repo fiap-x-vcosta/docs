@@ -964,6 +964,74 @@
         "widgets": [
           {
             "definition": {
+              "title": "CPU — upload-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.cpu.percent{service:upload-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "cpu",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "RAM — upload-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.mem.committed{service:upload-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "ram",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
               "title": "Logs de erro — upload-worker",
               "title_size": "16",
               "title_align": "left",
@@ -1000,8 +1068,76 @@
               ]
             },
             "layout": {
-              "x": 0,
+              "x": 8,
               "y": 0,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "CPU — processamento-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.cpu.percent{service:processamento-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "cpu",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "RAM — processamento-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.mem.committed{service:processamento-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "ram",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 2,
               "width": 4,
               "height": 2
             }
@@ -1044,8 +1180,76 @@
               ]
             },
             "layout": {
+              "x": 8,
+              "y": 2,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "CPU — notificacao-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.cpu.percent{service:notificacao-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "cpu",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 4,
+              "width": 4,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "RAM — notificacao-worker",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "avg:runtime.dotnet.mem.committed{service:notificacao-worker,env:prod}"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "ram",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
               "x": 4,
-              "y": 0,
+              "y": 4,
               "width": 4,
               "height": 2
             }
@@ -1089,7 +1293,7 @@
             },
             "layout": {
               "x": 8,
-              "y": 0,
+              "y": 4,
               "width": 4,
               "height": 2
             }
@@ -1100,7 +1304,7 @@
         "x": 0,
         "y": 29,
         "width": 12,
-        "height": 3
+        "height": 7
       }
     },
     {
@@ -1291,7 +1495,7 @@
       },
       "layout": {
         "x": 0,
-        "y": 32,
+        "y": 36,
         "width": 12,
         "height": 3
       }
@@ -1412,7 +1616,7 @@
       },
       "layout": {
         "x": 0,
-        "y": 35,
+        "y": 39,
         "width": 12,
         "height": 3
       }
@@ -1533,7 +1737,7 @@
       },
       "layout": {
         "x": 0,
-        "y": 38,
+        "y": 42,
         "width": 12,
         "height": 3
       }
@@ -1654,7 +1858,7 @@
       },
       "layout": {
         "x": 0,
-        "y": 41,
+        "y": 45,
         "width": 12,
         "height": 3
       }
