@@ -23,7 +23,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.autenticacao.usuario.registrado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.autenticacao.usuario.registrado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -109,7 +109,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.upload.video.aceito{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.upload.video.aceito{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -144,7 +144,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.upload.triagem.rejeitada{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.upload.triagem.rejeitada{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -239,7 +239,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.sucesso{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.sucesso{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -274,7 +274,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.falha{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.falha{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -309,7 +309,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.cancelado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.cancelado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -413,7 +413,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.notificacao.email.enviado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.notificacao.email.enviado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -448,7 +448,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.notificacao.email.envio_falhou{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.notificacao.email.envio_falhou{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
