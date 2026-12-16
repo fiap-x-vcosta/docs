@@ -10,4 +10,4 @@ Diagramas Mermaid de **sequência** (um arquivo por fluxo; só o diagrama).
 | [04_falha-ao-persistir.md](04_falha-ao-persistir.md) | Falha ao persistir → e-mail |
 | [05_falha-no-processamento.md](05_falha-no-processamento.md) | Falha no processamento → e-mail |
 | [06_cancelamento.md](06_cancelamento.md) | Cancelamento (sem e-mail) |
-| [07_listagem.md](07_listagem.md) | Listagem paginada (`upload`) + progresso (`processamento-api`) |
+| [07_listagem.md](07_listagem.md) | Listagem keyset (`prev`/`next` + totais/filtros/sort) + progresso (`processamento-api`) |
