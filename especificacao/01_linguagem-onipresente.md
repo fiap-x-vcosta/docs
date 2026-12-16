@@ -2,8 +2,8 @@
 
 - **Usuário:** pessoa que se cadastra, autentica e faz upload de vídeo na plataforma.
 - **Vídeo:** arquivo de mídia enviado pelo usuário; gravado no frio de `upload` pelo cliente via URL assinada de escrita e removido por `upload` ao concluir o ciclo. O vínculo com o usuário dono define quem pode baixar o resultado.
-- **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado, a sessão é removida após **30 minutos** ([ADR 001](../adrs/001-storage-multi-tier.md)).
-- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff`.
+- **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado, a sessão é removida após **30 minutos** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff` ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
 - **Triagem:** validação assíncrona do vídeo já gravado no frio (aceitação ou rejeição) pelo worker de `upload`, antes do handoff ao processamento.
 - **Processamento:** ciclo de trabalho sobre um vídeo já enfileirado (iniciar, concluir com sucesso, falhar ou cancelar).
 - **Armazenamento frio:** armazenamento durável de menor custo de acesso frequente para o vídeo original (e demais objetos de mídia conforme ADRs de storage).
