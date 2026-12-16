@@ -531,7 +531,7 @@
         "widgets": [
           {
             "definition": {
-              "title": "Tempo total médio (upload → zip)",
+              "title": "Tempo médio upload → zip",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
@@ -542,7 +542,7 @@
                   "response_format": "scalar",
                   "queries": [
                     {
-                      "name": "query1",
+                      "name": "a",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.upload.video.duracao_total{*})",
                       "aggregator": "avg"
@@ -551,22 +551,23 @@
                   "formulas": [
                     {
                       "alias": "media",
-                      "formula": "query1"
+                      "formula": "a"
                     }
                   ]
                 }
-              ]
+              ],
+              "custom_unit": "s"
             },
             "layout": {
               "x": 0,
               "y": 0,
-              "width": 2,
+              "width": 3,
               "height": 2
             }
           },
           {
             "definition": {
-              "title": "Tempo médio só de processamento",
+              "title": "Tempo médio processamento",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
@@ -577,7 +578,7 @@
                   "response_format": "scalar",
                   "queries": [
                     {
-                      "name": "query1",
+                      "name": "a",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.job.duracao{*})",
                       "aggregator": "avg"
@@ -586,22 +587,95 @@
                   "formulas": [
                     {
                       "alias": "media",
-                      "formula": "query1"
+                      "formula": "a"
                     }
                   ]
                 }
-              ]
+              ],
+              "custom_unit": "s"
             },
             "layout": {
-              "x": 2,
+              "x": 3,
               "y": 0,
-              "width": 2,
+              "width": 3,
               "height": 2
             }
           },
           {
             "definition": {
-              "title": "Tempo total, job e fases (extraindo frames / criando zip)",
+              "title": "Tempo médio extração de frames",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 1,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.extraindo_frames.duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "s"
+            },
+            "layout": {
+              "x": 6,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tempo médio criação de zip",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 1,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.criando_zip.duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "s"
+            },
+            "layout": {
+              "x": 9,
+              "y": 0,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tempos médios (s)",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -613,114 +687,42 @@
                   "display_type": "line",
                   "queries": [
                     {
-                      "name": "upload_total_avg",
+                      "name": "q0",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.upload.video.duracao_total{*})"
                     },
                     {
-                      "name": "upload_total_p95",
-                      "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.upload.video.duracao_total{*})"
-                    },
-                    {
-                      "name": "proc_avg",
+                      "name": "q1",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.job.duracao{*})"
                     },
                     {
-                      "name": "proc_p95",
-                      "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.processamento.job.duracao{*})"
-                    },
-                    {
-                      "name": "extraindo_avg",
+                      "name": "q2",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.fase.extraindo_frames.duracao{*})"
                     },
                     {
-                      "name": "extraindo_p95",
-                      "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.processamento.fase.extraindo_frames.duracao{*})"
-                    },
-                    {
-                      "name": "zip_avg",
+                      "name": "q3",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.fase.criando_zip.duracao{*})"
-                    },
-                    {
-                      "name": "zip_p95",
-                      "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.processamento.fase.criando_zip.duracao{*})"
                     }
                   ],
                   "formulas": [
                     {
-                      "alias": "tempo total (média)",
-                      "formula": "upload_total_avg"
+                      "alias": "upload → zip",
+                      "formula": "q0"
                     },
                     {
-                      "alias": "tempo total (p95)",
-                      "formula": "upload_total_p95"
+                      "alias": "processamento",
+                      "formula": "q1"
                     },
                     {
-                      "alias": "só processamento (média)",
-                      "formula": "proc_avg"
+                      "alias": "extração de frames",
+                      "formula": "q2"
                     },
                     {
-                      "alias": "só processamento (p95)",
-                      "formula": "proc_p95"
-                    },
-                    {
-                      "alias": "extraindo frames (média)",
-                      "formula": "extraindo_avg"
-                    },
-                    {
-                      "alias": "extraindo frames (p95)",
-                      "formula": "extraindo_p95"
-                    },
-                    {
-                      "alias": "criando zip (média)",
-                      "formula": "zip_avg"
-                    },
-                    {
-                      "alias": "criando zip (p95)",
-                      "formula": "zip_p95"
-                    }
-                  ]
-                }
-              ]
-            },
-            "layout": {
-              "x": 4,
-              "y": 0,
-              "width": 8,
-              "height": 2
-            }
-          },
-          {
-            "definition": {
-              "title": "Tempo total ÷ duração do vídeo (média)",
-              "title_size": "16",
-              "title_align": "left",
-              "type": "query_value",
-              "autoscale": true,
-              "custom_unit": "x",
-              "precision": 2,
-              "requests": [
-                {
-                  "response_format": "scalar",
-                  "queries": [
-                    {
-                      "name": "query1",
-                      "data_source": "metrics",
-                      "query": "default_zero(avg:fiap_x.upload.video.razao_duracao{*})",
-                      "aggregator": "avg"
-                    }
-                  ],
-                  "formulas": [
-                    {
-                      "alias": "media",
-                      "formula": "query1"
+                      "alias": "criação de zip",
+                      "formula": "q3"
                     }
                   ]
                 }
@@ -729,25 +731,60 @@
             "layout": {
               "x": 0,
               "y": 2,
-              "width": 2,
+              "width": 12,
               "height": 2
             }
           },
           {
             "definition": {
-              "title": "Só processamento ÷ duração do vídeo (média)",
+              "title": "Upload → zip ÷ duração do vídeo",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
               "autoscale": true,
-              "custom_unit": "x",
               "precision": 2,
               "requests": [
                 {
                   "response_format": "scalar",
                   "queries": [
                     {
-                      "name": "query1",
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.upload.video.razao_duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "x"
+            },
+            "layout": {
+              "x": 0,
+              "y": 4,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Processamento ÷ duração do vídeo",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.job.razao_duracao{*})",
                       "aggregator": "avg"
@@ -756,16 +793,89 @@
                   "formulas": [
                     {
                       "alias": "media",
-                      "formula": "query1"
+                      "formula": "a"
                     }
                   ]
                 }
-              ]
+              ],
+              "custom_unit": "x"
             },
             "layout": {
-              "x": 2,
-              "y": 2,
-              "width": 2,
+              "x": 3,
+              "y": 4,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Extração ÷ duração do vídeo",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.extraindo_frames.razao_duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "x"
+            },
+            "layout": {
+              "x": 6,
+              "y": 4,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Zip ÷ duração do vídeo",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.criando_zip.razao_duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "x"
+            },
+            "layout": {
+              "x": 9,
+              "y": 4,
+              "width": 3,
               "height": 2
             }
           },
@@ -783,78 +893,42 @@
                   "display_type": "line",
                   "queries": [
                     {
-                      "name": "upload_total_avg",
+                      "name": "q0",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.upload.video.razao_duracao{*})"
                     },
                     {
-                      "name": "upload_total_p95",
-                      "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.upload.video.razao_duracao{*})"
-                    },
-                    {
-                      "name": "proc_avg",
+                      "name": "q1",
                       "data_source": "metrics",
                       "query": "default_zero(avg:fiap_x.processamento.job.razao_duracao{*})"
                     },
                     {
-                      "name": "proc_p95",
+                      "name": "q2",
                       "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.processamento.job.razao_duracao{*})"
+                      "query": "default_zero(avg:fiap_x.processamento.fase.extraindo_frames.razao_duracao{*})"
+                    },
+                    {
+                      "name": "q3",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.criando_zip.razao_duracao{*})"
                     }
                   ],
                   "formulas": [
                     {
-                      "alias": "tempo total (média)",
-                      "formula": "upload_total_avg"
+                      "alias": "upload → zip",
+                      "formula": "q0"
                     },
                     {
-                      "alias": "tempo total (p95)",
-                      "formula": "upload_total_p95"
+                      "alias": "processamento",
+                      "formula": "q1"
                     },
                     {
-                      "alias": "só processamento (média)",
-                      "formula": "proc_avg"
+                      "alias": "extração de frames",
+                      "formula": "q2"
                     },
                     {
-                      "alias": "só processamento (p95)",
-                      "formula": "proc_p95"
-                    }
-                  ]
-                }
-              ]
-            },
-            "layout": {
-              "x": 4,
-              "y": 2,
-              "width": 8,
-              "height": 2
-            }
-          },
-          {
-            "definition": {
-              "title": "Tempo total por MB (média)",
-              "title_size": "16",
-              "title_align": "left",
-              "type": "query_value",
-              "autoscale": true,
-              "custom_unit": "s/MB",
-              "precision": 2,
-              "requests": [
-                {
-                  "response_format": "scalar",
-                  "queries": [
-                    {
-                      "name": "query1",
-                      "data_source": "metrics",
-                      "query": "default_zero(avg:fiap_x.upload.video.segundos_por_mb{*})",
-                      "aggregator": "avg"
-                    }
-                  ],
-                  "formulas": [
-                    {
-                      "alias": "media",
-                      "formula": "query1"
+                      "alias": "criação de zip",
+                      "formula": "q3"
                     }
                   ]
                 }
@@ -862,50 +936,158 @@
             },
             "layout": {
               "x": 0,
-              "y": 4,
-              "width": 2,
+              "y": 6,
+              "width": 12,
               "height": 2
             }
           },
           {
             "definition": {
-              "title": "Só processamento por MB (média)",
+              "title": "Upload → zip (MB/s médio)",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
               "autoscale": true,
-              "custom_unit": "s/MB",
               "precision": 2,
               "requests": [
                 {
                   "response_format": "scalar",
                   "queries": [
                     {
-                      "name": "query1",
+                      "name": "a",
                       "data_source": "metrics",
-                      "query": "default_zero(avg:fiap_x.processamento.job.segundos_por_mb{*})",
+                      "query": "avg:fiap_x.upload.video.segundos_por_mb{*}",
                       "aggregator": "avg"
                     }
                   ],
                   "formulas": [
                     {
                       "alias": "media",
-                      "formula": "query1"
+                      "formula": "1 / a"
                     }
                   ]
                 }
-              ]
+              ],
+              "custom_unit": "MB/s"
             },
             "layout": {
-              "x": 2,
-              "y": 4,
-              "width": 2,
+              "x": 0,
+              "y": 8,
+              "width": 3,
               "height": 2
             }
           },
           {
             "definition": {
-              "title": "Tempo por MB de vídeo (s/MB)",
+              "title": "Processamento (MB/s médio)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "avg:fiap_x.processamento.job.segundos_por_mb{*}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "1 / a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "MB/s"
+            },
+            "layout": {
+              "x": 3,
+              "y": 8,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Extração (MB/s médio)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "avg:fiap_x.processamento.fase.extraindo_frames.segundos_por_mb{*}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "1 / a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "MB/s"
+            },
+            "layout": {
+              "x": 6,
+              "y": 8,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Zip (MB/s médio)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "a",
+                      "data_source": "metrics",
+                      "query": "avg:fiap_x.processamento.fase.criando_zip.segundos_por_mb{*}",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "1 / a"
+                    }
+                  ]
+                }
+              ],
+              "custom_unit": "MB/s"
+            },
+            "layout": {
+              "x": 9,
+              "y": 8,
+              "width": 3,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Throughput (MB/s)",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -917,51 +1099,51 @@
                   "display_type": "line",
                   "queries": [
                     {
-                      "name": "upload_total_avg",
+                      "name": "q0",
                       "data_source": "metrics",
-                      "query": "default_zero(avg:fiap_x.upload.video.segundos_por_mb{*})"
+                      "query": "avg:fiap_x.upload.video.segundos_por_mb{*}"
                     },
                     {
-                      "name": "upload_total_p95",
+                      "name": "q1",
                       "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.upload.video.segundos_por_mb{*})"
+                      "query": "avg:fiap_x.processamento.job.segundos_por_mb{*}"
                     },
                     {
-                      "name": "proc_avg",
+                      "name": "q2",
                       "data_source": "metrics",
-                      "query": "default_zero(avg:fiap_x.processamento.job.segundos_por_mb{*})"
+                      "query": "avg:fiap_x.processamento.fase.extraindo_frames.segundos_por_mb{*}"
                     },
                     {
-                      "name": "proc_p95",
+                      "name": "q3",
                       "data_source": "metrics",
-                      "query": "default_zero(p95:fiap_x.processamento.job.segundos_por_mb{*})"
+                      "query": "avg:fiap_x.processamento.fase.criando_zip.segundos_por_mb{*}"
                     }
                   ],
                   "formulas": [
                     {
-                      "alias": "tempo total (média)",
-                      "formula": "upload_total_avg"
+                      "alias": "upload → zip",
+                      "formula": "1 / q0"
                     },
                     {
-                      "alias": "tempo total (p95)",
-                      "formula": "upload_total_p95"
+                      "alias": "processamento",
+                      "formula": "1 / q1"
                     },
                     {
-                      "alias": "só processamento (média)",
-                      "formula": "proc_avg"
+                      "alias": "extração de frames",
+                      "formula": "1 / q2"
                     },
                     {
-                      "alias": "só processamento (p95)",
-                      "formula": "proc_p95"
+                      "alias": "criação de zip",
+                      "formula": "1 / q3"
                     }
                   ]
                 }
               ]
             },
             "layout": {
-              "x": 4,
-              "y": 4,
-              "width": 8,
+              "x": 0,
+              "y": 10,
+              "width": 12,
               "height": 2
             }
           }
@@ -971,7 +1153,7 @@
         "x": 0,
         "y": 12,
         "width": 12,
-        "height": 7
+        "height": 13
       }
     }
   ],
