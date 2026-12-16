@@ -9,5 +9,6 @@ Decisões transversais aos microsserviços. ADRs de implementação local ficam 
 | [003](003-outbox-inbox.md) | Outbox + inbox idempotente | Aceito |
 | [004](004-processamento-checkpoint-retomada.md) | Split `processamento-api`/`processamento-worker` + checkpoint/retomada | Aceito |
 | [005](005-sendgrid.md) | Provider de e-mail SendGrid | Aceito |
+| [006](006-upload-url-assinada-finalize.md) | Aceite de upload: URL assinada de escrita + `OBJECT_FINALIZE` | Aceito |
 
 A numeração dos **ADRs** é sequencial de decisão; pastas temáticas do repo **não** usam prefixo numérico.

@@ -29,7 +29,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RNF15** — Download do zip via **URL assinada de leitura**, **sem** bucket público; enquanto o zip existir (retenção em [RF23](02_requisitos-funcionais.md)), o dono pode obter URL utilizável. Autorização: [RF17](02_requisitos-funcionais.md).
 - **RNF16** — `processamento-worker` obtém o **vídeo original** apenas via **URL assinada de leitura** emitida por `upload` (tópico `upload-video-atualizado` ou API); sem IAM de leitura direta no bucket de `upload`.
 - **RNF17** — A **remoção do vídeo original** é responsabilidade de `upload`, ao consumir o tópico `processamento-video-atualizado` de conclusão do ciclo (`sucesso`, `falha` ou `cancelado`).
-- **RNF23** — Gravação do **vídeo original** no frio de `upload` via **URL assinada de escrita** emitida por `upload`; o `bff` **não** faz proxy do corpo da mídia. Chegada do objeto: notificação `OBJECT_FINALIZE` → Pub/Sub → worker de `upload` ([ADR 001](../adrs/001-storage-multi-tier.md)).
+- **RNF23** — Gravação do **vídeo original** no frio de `upload` via **URL assinada de escrita** emitida por `upload`; o `bff` **não** faz proxy do corpo da mídia. Chegada do objeto: notificação `OBJECT_FINALIZE` → Pub/Sub → worker de `upload` ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
 
 ### Qualidade, entrega e operação
 
