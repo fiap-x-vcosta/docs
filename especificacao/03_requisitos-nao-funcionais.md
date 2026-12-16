@@ -16,7 +16,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Mensageria e resiliência
 
-- **RNF08** — Integração assíncrona via **Google Pub/Sub** (um tópico por evento de domínio, conforme catálogo).
+- **RNF08** — Integração assíncrona via **Google Pub/Sub** (um tópico por evento de domínio, conforme catálogo). Notificações de plataforma (ex. `OBJECT_FINALIZE` do bucket de originais) usam tópico **fora** do catálogo, no Terraform do serviço dono do bucket.
 - **RNF09** — Publicação de eventos de integração com **transactional outbox**; consumidores **idempotentes**.
 - **RNF10** — Subscriptions Pub/Sub com **DLQ** após esgotar retries.
 - **RNF11** — Processamento separado em `processamento-api` (consultas HTTP de status/progresso) e `processamento-worker` (FFmpeg, gravação de mídia, checkpoint).
@@ -26,9 +26,10 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 ### Progresso, download, leitura de mídia e cache
 
 - **RNF14** — Progresso do processamento é **canônico** em `processamento-api` (PostgreSQL). A **projeção de status** para listagem/paginação fica em `upload` (atualizada pelo tópico `processamento-video-atualizado`; em cancelamento, pelo próprio `upload` ao chamar `processamento-api`). O `bff` **não** compartilha esses bancos e mantém **cache-aside** próprio (Redis) só para leituras de progresso ([ADR 002](../adrs/002-progresso-cache-bff.md)).
-- **RNF15** — Download do zip via **URL assinada**, **sem** bucket público; enquanto o zip existir (retenção em [RF23](02_requisitos-funcionais.md)), o dono pode obter URL utilizável. Autorização: [RF17](02_requisitos-funcionais.md).
+- **RNF15** — Download do zip via **URL assinada de leitura**, **sem** bucket público; enquanto o zip existir (retenção em [RF23](02_requisitos-funcionais.md)), o dono pode obter URL utilizável. Autorização: [RF17](02_requisitos-funcionais.md).
 - **RNF16** — `processamento-worker` obtém o **vídeo original** apenas via **URL assinada de leitura** emitida por `upload` (tópico `upload-video-atualizado` ou API); sem IAM de leitura direta no bucket de `upload`.
 - **RNF17** — A **remoção do vídeo original** é responsabilidade de `upload`, ao consumir o tópico `processamento-video-atualizado` de conclusão do ciclo (`sucesso`, `falha` ou `cancelado`).
+- **RNF23** — Gravação do **vídeo original** no frio de `upload` via **URL assinada de escrita** emitida por `upload`; o `bff` **não** faz proxy do corpo da mídia. Chegada do objeto: notificação `OBJECT_FINALIZE` → Pub/Sub → worker de `upload` ([ADR 001](../adrs/001-storage-multi-tier.md)).
 
 ### Qualidade, entrega e operação
 

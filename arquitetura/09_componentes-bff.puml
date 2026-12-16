@@ -8,7 +8,7 @@ title bff — Componentes
 
 Container(web, "Front", "SPA estática", "Cliente HTTPS")
 Container(auth, "autenticacao", ".NET", "JWKS / login")
-Container(upload, "upload", ".NET", "Upload, listagem, thumbs, status, cancelamento")
+Container(upload, "upload", ".NET", "Sessão de upload, listagem, thumbs, status, cancelamento")
 Container(procApi, "processamento-api", ".NET", "Progresso, URL do zip")
 ContainerDb(redis, "Redis bff", "Redis", "Cache-aside de progresso")
 
@@ -20,7 +20,7 @@ Container_Boundary(bff, "bff") {
 Rel(web, gateway, "Usa", "HTTPS/JSON")
 Rel(gateway, agg, "Delega")
 Rel(agg, auth, "Login / JWT", "HTTPS")
-Rel(agg, upload, "Upload / lista / thumb / cancelamento", "HTTPS")
+Rel(agg, upload, "Sessão / lista / thumb / cancelamento", "HTTPS")
 Rel(agg, procApi, "Progresso / URL zip", "HTTPS")
 Rel(agg, redis, "Cache-aside", "TCP")
 

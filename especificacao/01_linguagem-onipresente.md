@@ -1,15 +1,17 @@
 # Linguagem onipresente
 
 - **Usuário:** pessoa que se cadastra, autentica e faz upload de vídeo na plataforma.
-- **Vídeo:** arquivo de mídia enviado pelo usuário; gravado no frio de `upload` ao aceitar o envio e removido por `upload` ao concluir o ciclo. O vínculo com o usuário dono define quem pode baixar o resultado.
-- **Triagem:** validação assíncrona do vídeo recebido (aceitação ou rejeição) pelo worker de `upload`, antes do handoff ao processamento.
+- **Vídeo:** arquivo de mídia enviado pelo usuário; gravado no frio de `upload` pelo cliente via URL assinada de escrita e removido por `upload` ao concluir o ciclo. O vínculo com o usuário dono define quem pode baixar o resultado.
+- **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado, a sessão é removida após **30 minutos** ([ADR 001](../adrs/001-storage-multi-tier.md)).
+- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff`.
+- **Triagem:** validação assíncrona do vídeo já gravado no frio (aceitação ou rejeição) pelo worker de `upload`, antes do handoff ao processamento.
 - **Processamento:** ciclo de trabalho sobre um vídeo já enfileirado (iniciar, concluir com sucesso, falhar ou cancelar).
 - **Armazenamento frio:** armazenamento durável de menor custo de acesso frequente para o vídeo original (e demais objetos de mídia conforme ADRs de storage).
 - **Armazenamento quente:** armazenamento de acesso frequente em `upload` para thumbs de catálogo/listagem.
 - **Frame:** imagem extraída do vídeo durante o processamento, mantida de forma recuperável no frio de `processamento-worker` até o zip e/ou a limpeza.
 - **Thumb:** miniatura de catálogo no quente de `upload`. O worker de `upload` gera até cinco thumbs na triagem (seek aproximado interno) e as expõe por índice `0..4`. Não há thumb primária.
 - **Zip:** arquivo `.zip` com as imagens extraídas do vídeo; após o sucesso permanece disponível pelo período de retenção (7 dias no MVP).
-- **URL de download:** URL assinada que permite baixar o zip; somente o dono pode obtê-la; permanece obtível enquanto o zip existir.
+- **URL de download:** URL assinada de leitura que permite baixar o zip; somente o dono pode obtê-la; permanece obtível enquanto o zip existir.
 - **Progresso:** indicação de andamento do processamento (ex. frames feitos / total); valor **canônico** em `processamento-api`; a listagem lê a projeção de status em `upload` e, se `processando`, pode consultar o progresso em `processamento-api`.
 - **Projeção de status (`upload`):** `upload` mantém o status visível do vídeo para listagem/paginação; após o handoff, atualiza ao consumir o tópico `processamento-video-atualizado`. Em cancelamento, grava `Cancelamento solicitado` ao enviar o pedido a `processamento-api`.
 
@@ -21,7 +23,8 @@
 
 Status visíveis na listagem/histórico do usuário (projeção em `upload`):
 
-- **Em triagem:** vídeo enviado e gravado no frio; triagem assíncrona em curso ou pendente.
+- **Aguardando upload:** sessão criada; objeto original ainda não confirmado no frio.
+- **Em triagem:** original confirmado no frio; triagem assíncrona em curso ou pendente.
 - **Rejeitado na triagem:** triagem recusou o vídeo; objeto original removido.
 - **Falha ao persistir:** triagem aceitou, mas o handoff (thumbs de catálogo e/ou enfileiramento) falhou.
 - **Enfileirado:** triagem OK, thumbs geradas e vídeo pronto para `processamento-worker`.
