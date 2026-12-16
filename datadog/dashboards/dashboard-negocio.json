@@ -23,7 +23,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.autenticacao.usuario.registrado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.autenticacao.usuario.registrado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -109,7 +109,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.upload.video.aceito{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.upload.video.aceito{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -144,7 +144,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.upload.triagem.rejeitada{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.upload.triagem.rejeitada{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -239,7 +239,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.sucesso{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.sucesso{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -274,7 +274,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.falha{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.falha{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -309,7 +309,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.processamento.job.cancelado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.processamento.job.cancelado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -413,7 +413,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.notificacao.email.enviado{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.notificacao.email.enviado{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -448,7 +448,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "sum:fiap_x.notificacao.email.envio_falhou{*}.as_count()",
+                      "query": "default_zero(sum:fiap_x.notificacao.email.envio_falhou{*}.as_count())",
                       "aggregator": "sum"
                     }
                   ],
@@ -526,17 +526,16 @@
       "definition": {
         "type": "group",
         "layout_type": "ordered",
-        "title": "Tempos",
+        "title": "Tempo de Processamento",
         "background_color": "vivid_pink",
         "widgets": [
           {
             "definition": {
-              "title": "Tempo médio upload → zip",
+              "title": "Tempo total médio (upload → zip)",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
-              "custom_unit": "s",
+              "autoscale": true,
               "precision": 1,
               "requests": [
                 {
@@ -545,7 +544,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "avg:fiap_x.upload.video.duracao_total{*}",
+                      "query": "default_zero(avg:fiap_x.upload.video.duracao_total{*})",
                       "aggregator": "avg"
                     }
                   ],
@@ -567,12 +566,11 @@
           },
           {
             "definition": {
-              "title": "Tempo médio de processamento",
+              "title": "Tempo médio só de processamento",
               "title_size": "16",
               "title_align": "left",
               "type": "query_value",
-              "autoscale": false,
-              "custom_unit": "s",
+              "autoscale": true,
               "precision": 1,
               "requests": [
                 {
@@ -581,7 +579,7 @@
                     {
                       "name": "query1",
                       "data_source": "metrics",
-                      "query": "avg:fiap_x.processamento.job.duracao{*}",
+                      "query": "default_zero(avg:fiap_x.processamento.job.duracao{*})",
                       "aggregator": "avg"
                     }
                   ],
@@ -603,7 +601,7 @@
           },
           {
             "definition": {
-              "title": "Tempos ao longo do tempo (s)",
+              "title": "Tempo total e só de processamento",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -617,39 +615,39 @@
                     {
                       "name": "upload_total_avg",
                       "data_source": "metrics",
-                      "query": "avg:fiap_x.upload.video.duracao_total{*}"
+                      "query": "default_zero(avg:fiap_x.upload.video.duracao_total{*})"
                     },
                     {
                       "name": "upload_total_p95",
                       "data_source": "metrics",
-                      "query": "p95:fiap_x.upload.video.duracao_total{*}"
+                      "query": "default_zero(p95:fiap_x.upload.video.duracao_total{*})"
                     },
                     {
                       "name": "proc_avg",
                       "data_source": "metrics",
-                      "query": "avg:fiap_x.processamento.job.duracao{*}"
+                      "query": "default_zero(avg:fiap_x.processamento.job.duracao{*})"
                     },
                     {
                       "name": "proc_p95",
                       "data_source": "metrics",
-                      "query": "p95:fiap_x.processamento.job.duracao{*}"
+                      "query": "default_zero(p95:fiap_x.processamento.job.duracao{*})"
                     }
                   ],
                   "formulas": [
                     {
-                      "alias": "upload → zip (média)",
+                      "alias": "tempo total (média)",
                       "formula": "upload_total_avg"
                     },
                     {
-                      "alias": "upload → zip (p95)",
+                      "alias": "tempo total (p95)",
                       "formula": "upload_total_p95"
                     },
                     {
-                      "alias": "processamento (média)",
+                      "alias": "só processamento (média)",
                       "formula": "proc_avg"
                     },
                     {
-                      "alias": "processamento (p95)",
+                      "alias": "só processamento (p95)",
                       "formula": "proc_p95"
                     }
                   ]
@@ -662,6 +660,274 @@
               "width": 8,
               "height": 2
             }
+          },
+          {
+            "definition": {
+              "title": "Tempo total ÷ duração do vídeo (média)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "custom_unit": "x",
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.upload.video.razao_duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 2,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Só processamento ÷ duração do vídeo (média)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "custom_unit": "x",
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.job.razao_duracao{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 2,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tempo ÷ duração do vídeo (x)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "upload_total_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.upload.video.razao_duracao{*})"
+                    },
+                    {
+                      "name": "upload_total_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.upload.video.razao_duracao{*})"
+                    },
+                    {
+                      "name": "proc_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.job.razao_duracao{*})"
+                    },
+                    {
+                      "name": "proc_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.processamento.job.razao_duracao{*})"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "tempo total (média)",
+                      "formula": "upload_total_avg"
+                    },
+                    {
+                      "alias": "tempo total (p95)",
+                      "formula": "upload_total_p95"
+                    },
+                    {
+                      "alias": "só processamento (média)",
+                      "formula": "proc_avg"
+                    },
+                    {
+                      "alias": "só processamento (p95)",
+                      "formula": "proc_p95"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 2,
+              "width": 8,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tempo total por MB (média)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "custom_unit": "s/MB",
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.upload.video.segundos_por_mb{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 0,
+              "y": 4,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Só processamento por MB (média)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "query_value",
+              "autoscale": true,
+              "custom_unit": "s/MB",
+              "precision": 2,
+              "requests": [
+                {
+                  "response_format": "scalar",
+                  "queries": [
+                    {
+                      "name": "query1",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.job.segundos_por_mb{*})",
+                      "aggregator": "avg"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "media",
+                      "formula": "query1"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 2,
+              "y": 4,
+              "width": 2,
+              "height": 2
+            }
+          },
+          {
+            "definition": {
+              "title": "Tempo por MB de vídeo (s/MB)",
+              "title_size": "16",
+              "title_align": "left",
+              "type": "timeseries",
+              "show_legend": true,
+              "legend_layout": "auto",
+              "requests": [
+                {
+                  "response_format": "timeseries",
+                  "display_type": "line",
+                  "queries": [
+                    {
+                      "name": "upload_total_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.upload.video.segundos_por_mb{*})"
+                    },
+                    {
+                      "name": "upload_total_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.upload.video.segundos_por_mb{*})"
+                    },
+                    {
+                      "name": "proc_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.job.segundos_por_mb{*})"
+                    },
+                    {
+                      "name": "proc_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.processamento.job.segundos_por_mb{*})"
+                    }
+                  ],
+                  "formulas": [
+                    {
+                      "alias": "tempo total (média)",
+                      "formula": "upload_total_avg"
+                    },
+                    {
+                      "alias": "tempo total (p95)",
+                      "formula": "upload_total_p95"
+                    },
+                    {
+                      "alias": "só processamento (média)",
+                      "formula": "proc_avg"
+                    },
+                    {
+                      "alias": "só processamento (p95)",
+                      "formula": "proc_p95"
+                    }
+                  ]
+                }
+              ]
+            },
+            "layout": {
+              "x": 4,
+              "y": 4,
+              "width": 8,
+              "height": 2
+            }
           }
         ]
       },
@@ -669,7 +935,7 @@
         "x": 0,
         "y": 12,
         "width": 12,
-        "height": 3
+        "height": 7
       }
     }
   ],

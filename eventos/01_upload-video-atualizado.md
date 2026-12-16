@@ -82,12 +82,16 @@ Filtros de subscription (`etapa` + `resultado`). Em toda publicação: atributo 
     "etapa": "persistencia",
     "resultado": "sucesso",
     "signedReadUrl": "string",
-    "totalFrames": 0
+    "totalFrames": 0,
+    "duracaoSegundos": 0.0,
+    "tamanhoBytes": 0
   }
 }
 ```
 
-`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o `processamento-worker`. Duração, resolução e tamanho do arquivo ficam só na projeção/listagem de `upload` — não entram neste envelope.
+`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o `processamento-worker`.
+
+`duracaoSegundos` (número) e `tamanhoBytes` (inteiro): duração e tamanho da mídia; opcionais, enviados em `persistencia`/`sucesso` para o `processamento-worker` normalizar o tempo do job nas métricas de negócio. Resolução e demais metadados ficam só na projeção/listagem de `upload`.
 
 ```json
 {
