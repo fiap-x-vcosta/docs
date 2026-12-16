@@ -6,6 +6,7 @@ sequenceDiagram
   participant UpApi as upload API
   participant UpWorker as upload worker
   participant FrioUp as Storage frio upload
+  participant Notify as OBJECT_FINALIZE
   participant Quente as Storage quente upload
   participant Bus as Pub/Sub
   participant Worker as processamento-worker
@@ -16,11 +17,16 @@ sequenceDiagram
   participant SG as SendGrid
 
   U->>Web: envia vídeo
-  Web->>Bff: upload (JWT)
-  Bff->>UpApi: encaminha upload
-  UpApi->>FrioUp: grava vídeo original
-  UpApi->>UpApi: status em triagem
-  UpApi-->>Bff: 202 videoId
+  Web->>Bff: sessão de upload (JWT)
+  Bff->>UpApi: cria sessão
+  UpApi->>UpApi: status aguardando upload
+  UpApi-->>Bff: 202 videoId + URL assinada de escrita
+  Bff-->>Web: videoId + uploadUrl
+  Web->>FrioUp: PUT original (URL assinada)
+  FrioUp->>Notify: OBJECT_FINALIZE
+  Notify->>Bus: tópico upload-originais-object-finalize
+  Bus->>UpWorker: consome finalize
+  UpWorker->>UpWorker: status em triagem
   UpWorker->>UpWorker: ffprobe triagem OK
   UpWorker->>Quente: grava thumbs 0.jpg … 4.jpg
   UpWorker->>Bus: publica tópico upload-video-atualizado (triagem/sucesso)
