@@ -47,6 +47,8 @@ Métricas do tipo **distribution** sobre a propriedade numérica `@Properties.du
 |---------|--------|-------------|
 | `fiap_x.upload.video.duracao_total` | `@Properties.eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
 | `fiap_x.processamento.job.duracao` | `@Properties.eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
+| `fiap_x.processamento.fase.extraindo_frames.duracao` | `@Properties.eventName:processamento.fase.extraindo_frames` | Duração da fase de extração de frames |
+| `fiap_x.processamento.fase.criando_zip.duracao` | `@Properties.eventName:processamento.fase.criando_zip` | Duração da fase de empacotamento do zip |
 
 ### Tempos normalizados (distribution)
 

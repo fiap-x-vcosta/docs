@@ -601,7 +601,7 @@
           },
           {
             "definition": {
-              "title": "Tempo total e só de processamento",
+              "title": "Tempo total, job e fases (extraindo frames / criando zip)",
               "title_size": "16",
               "title_align": "left",
               "type": "timeseries",
@@ -631,6 +631,26 @@
                       "name": "proc_p95",
                       "data_source": "metrics",
                       "query": "default_zero(p95:fiap_x.processamento.job.duracao{*})"
+                    },
+                    {
+                      "name": "extraindo_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.extraindo_frames.duracao{*})"
+                    },
+                    {
+                      "name": "extraindo_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.processamento.fase.extraindo_frames.duracao{*})"
+                    },
+                    {
+                      "name": "zip_avg",
+                      "data_source": "metrics",
+                      "query": "default_zero(avg:fiap_x.processamento.fase.criando_zip.duracao{*})"
+                    },
+                    {
+                      "name": "zip_p95",
+                      "data_source": "metrics",
+                      "query": "default_zero(p95:fiap_x.processamento.fase.criando_zip.duracao{*})"
                     }
                   ],
                   "formulas": [
@@ -649,6 +669,22 @@
                     {
                       "alias": "só processamento (p95)",
                       "formula": "proc_p95"
+                    },
+                    {
+                      "alias": "extraindo frames (média)",
+                      "formula": "extraindo_avg"
+                    },
+                    {
+                      "alias": "extraindo frames (p95)",
+                      "formula": "extraindo_p95"
+                    },
+                    {
+                      "alias": "criando zip (média)",
+                      "formula": "zip_avg"
+                    },
+                    {
+                      "alias": "criando zip (p95)",
+                      "formula": "zip_p95"
                     }
                   ]
                 }
