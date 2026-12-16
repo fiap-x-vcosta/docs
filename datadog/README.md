@@ -47,6 +47,8 @@ Métricas do tipo **distribution** sobre a propriedade numérica `@Properties.du
 |---------|--------|-------------|
 | `fiap_x.upload.video.duracao_total` | `@Properties.eventName:upload.video.concluido` | Do upload aceito até o zip pronto |
 | `fiap_x.processamento.job.duracao` | `@Properties.eventName:processamento.job.sucesso` | Do recebimento do job no processamento até o zip pronto |
+| `fiap_x.processamento.fase.extraindo_frames.duracao` | `@Properties.eventName:processamento.fase.extraindo_frames` | Duração da fase de extração de frames |
+| `fiap_x.processamento.fase.criando_zip.duracao` | `@Properties.eventName:processamento.fase.criando_zip` | Duração da fase de empacotamento do zip |
 
 ### Tempos normalizados (distribution)
 
@@ -58,6 +60,12 @@ Métricas do tipo **distribution** (com percentis) que dividem o tempo pela dura
 | `fiap_x.upload.video.segundos_por_mb` | `@Properties.eventName:upload.video.concluido` | `@Properties.segundosPorMb` | Tempo upload → zip por MB de vídeo |
 | `fiap_x.processamento.job.razao_duracao` | `@Properties.eventName:processamento.job.sucesso` | `@Properties.razaoPorDuracaoVideo` | Tempo do job ÷ duração do vídeo |
 | `fiap_x.processamento.job.segundos_por_mb` | `@Properties.eventName:processamento.job.sucesso` | `@Properties.segundosPorMb` | Tempo do job por MB de vídeo |
+| `fiap_x.processamento.fase.extraindo_frames.razao_duracao` | `@Properties.eventName:processamento.fase.extraindo_frames` | `@Properties.razaoPorDuracaoVideo` | Tempo da fase ÷ duração do vídeo |
+| `fiap_x.processamento.fase.extraindo_frames.segundos_por_mb` | `@Properties.eventName:processamento.fase.extraindo_frames` | `@Properties.segundosPorMb` | Tempo da fase por MB de vídeo |
+| `fiap_x.processamento.fase.criando_zip.razao_duracao` | `@Properties.eventName:processamento.fase.criando_zip` | `@Properties.razaoPorDuracaoVideo` | Tempo da fase ÷ duração do vídeo |
+| `fiap_x.processamento.fase.criando_zip.segundos_por_mb` | `@Properties.eventName:processamento.fase.criando_zip` | `@Properties.segundosPorMb` | Tempo da fase por MB de vídeo |
+
+No dashboard de negócio, o throughput em **MB/s** usa a fórmula `1 / segundos_por_mb` (sem propriedade extra no log).
 
 ## Dashboards
 
