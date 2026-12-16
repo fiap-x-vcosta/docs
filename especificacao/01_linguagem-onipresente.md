@@ -18,6 +18,18 @@
 - **Notificação de sucesso:** e-mail ao usuário quando a URL de download está disponível.
 - **Notificação de falha:** e-mail ao usuário após rejeição na triagem, falha ao persistir ou falha no processamento; inclui o **motivo da falha**. Cancelamento pelo usuário não dispara notificação.
 - **Motivo de falha:** informação registrada, exibida na listagem/histórico e incluída na notificação de falha quando o ciclo termina com rejeição ou falha.
+- **Cursor de listagem:** token opaco de paginação keyset na listagem do dono; a API devolve `nextCursor` e `prevCursor` e o cliente reenvia o valor escolhido em `cursor` ([RF14](02_requisitos-funcionais.md#listagem--query-e-resposta)).
+
+## Normalização de nome para filtro
+
+Forma canônica usada **só** na comparação do filtro `nome` da listagem (parâmetro e `nomeOriginal` do vídeo), nesta ordem:
+
+1. `trim` das pontas;
+2. minúsculas invariantes de cultura (`ToLowerInvariant`);
+3. remoção de **todos** os caracteres de espaço em branco;
+4. remoção de todo caractere que **não** seja letra ou dígito Unicode (categoria letter/number); acentos em letras permanecem.
+
+O filtro casa se o nome normalizado do vídeo **contém** a string normalizada do parâmetro.
 
 ## Status do video na listagem
 

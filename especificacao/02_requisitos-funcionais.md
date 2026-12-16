@@ -25,7 +25,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RF11** — Processamento bem-sucedido gera **frames**, empacota em **`.zip`** e gera **URL de download** (zip e URL; limpeza de frames conforme RF19).
 - **RF12** — Em **falha** no processamento, o sistema registra o **motivo da falha** e envia **notificação de falha** por e-mail **com o motivo**.
 - **RF13** — O usuário pode **cancelar** somente enquanto o status for **enfileirado**, **extraindo frames** ou **criando zip**; após cancelamento solicitado, sucesso, falha, cancelado, rejeitado na triagem ou falha ao persistir, o cancelamento **não** é permitido. Cancelamento **não** envia e-mail.
-- **RF14** — A listagem/histórico do usuário é paginada a partir de `upload` (projeção de status; cursor opaco, ordem por data de criação decrescente) e inclui **todos os status** do ciclo ([status do video na listagem](01_linguagem-onipresente.md#status-do-video-na-listagem)); com progresso N/total quando **extraindo frames** (consulta a `processamento-api`), indicador indeterminado quando **criando zip**, **motivo** nos status de rejeição/falha e, após triagem OK, metadados de mídia (**duração**, **resolução** largura×altura e **tamanho em bytes**) só na listagem (não no handoff Pub/Sub).
+- **RF14** — A listagem/histórico do usuário é paginada a partir de `upload` (projeção de status) e inclui **todos os status** do ciclo ([status do video na listagem](01_linguagem-onipresente.md#status-do-video-na-listagem)); com progresso N/total quando **extraindo frames** (consulta a `processamento-api`), indicador indeterminado quando **criando zip**, **motivo** nos status de rejeição/falha e, após triagem OK, metadados de mídia (**duração**, **resolução** largura×altura e **tamanho em bytes**) só na listagem (não no handoff Pub/Sub). Contrato de página, ordenação e filtros: [Listagem — query e resposta](#listagem--query-e-resposta).
 - **RF15** — A listagem devolve, por vídeo, um **array de URLs** das thumbs de catálogo (`GET /upload/videos/{id}/thumbs/{index}`, `index` em `0..4`) quando a triagem já as gerou; caso contrário, array vazio. Sem thumb primária.
 - **RF16** — Após sucesso (URL gerada), o sistema envia **notificação de sucesso** por e-mail.
 - **RF17** — **Somente o usuário que enviou** o vídeo (dono) pode obter a URL de download e baixar o `.zip` desse vídeo.
@@ -51,3 +51,38 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **Validade da URL de download:** alinhada à existência do zip (enquanto o objeto for válido, o sistema fornece URL assinada utilizável).
 - **Vídeo original:** removido por `upload` ao concluir o ciclo; **frames** removidos por `processamento-worker`; **thumbs** removidas por `upload` em falha/cancelamento (RF19).
 - **Limite por usuário:** **nenhum** (RF24).
+
+### Listagem — query e resposta
+
+Superfície: `GET /bff/videos` (público via `bff`); `upload` expõe o mesmo contrato em `GET /upload/videos` (rede interna). Escopo sempre do **dono** autenticado.
+
+#### Query
+
+| Parâmetro | Obrigatório | Regra |
+|-----------|-------------|--------|
+| `limit` | não | Inteiro; padrão **20**; mínimo **1**; máximo **50**. |
+| `cursor` | não | Token **opaco** devolvido como `nextCursor` ou `prevCursor` em resposta anterior. O payload interno distingue avançar / voltar (keyset). Sem `cursor`: primeira página. |
+| `sort` | não | Só ordenação por data de criação: `criadoEm:desc` (**padrão**) ou `criadoEm:asc`. Sem filtro por intervalo de datas. |
+| `nome` | não | Filtro textual sobre `nomeOriginal`. Antes da comparação: [normalização de nome](01_linguagem-onipresente.md#normalização-de-nome-para-filtro). Match: nome normalizado do vídeo **contém** o filtro normalizado. Vazio após normalizar: ignora o filtro. Tamanho máximo do parâmetro bruto: **255** caracteres; acima disso → **400**. |
+| `status` | não | Um ou mais status da listagem (nome do enum na API, ex. `Sucesso`, `ExtraindoFrames`). Repetir o parâmetro (`status=Sucesso&status=Falha`) = união (OR). Valor desconhecido → **400**. |
+
+`limit`, `sort`, `nome` e `status` inválidos → **400**. `cursor` malformado ou adulterado → **400**.
+
+Filtros e ordenação aplicam-se ao conjunto do dono **antes** da página. Sem `CriadoDe` / `CriadoAte`.
+
+Entrada de filtro **não** entra em SQL por concatenação: só **parâmetros bindados** (ou API equivalente do ORM). `cursor` é decodificado e validado tipado (`criadoEm` + `id` + direção); `status` só contra o conjunto fechado do enum.
+
+#### Resposta (200)
+
+Além dos itens já existentes da listagem:
+
+| Campo | Tipo | Regra |
+|-------|------|--------|
+| `items` | array | Página atual (`limit` itens ou menos). |
+| `nextCursor` | string \| null | Cursor para a **próxima** página; `null` se não houver. O cliente reenvia em `cursor`. |
+| `prevCursor` | string \| null | Cursor para a página **anterior**; `null` na primeira página. O cliente reenvia em `cursor`. |
+| `totalCount` | inteiro | Quantidade de vídeos do dono que passam nos filtros (independente do cursor). |
+| `totalPages` | inteiro | `ceil(totalCount / limit)` com o `limit` efetivo da request; **0** se `totalCount` for 0. |
+| `limit` | inteiro | `limit` efetivo aplicado. |
+
+Paginação por **keyset** (cursor), não por `OFFSET`. `totalCount` / `totalPages` vêm de contagem com os **mesmos** filtros (sem cursor).
