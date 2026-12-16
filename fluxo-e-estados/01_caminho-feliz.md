@@ -35,10 +35,12 @@ sequenceDiagram
   Worker->>FrioUp: GET original via URL assinada
   Worker->>FrioProc: grava primeiro frame
   Worker->>Bus: publica processamento-video-atualizado iniciado
-  Bus->>UpWorker: consome iniciado e status processando
+  Bus->>UpWorker: consome iniciado e status extraindo frames
   loop demais frames
     Worker->>FrioProc: grava frame
   end
+  Worker->>Bus: publica processamento-video-atualizado criandoZip
+  Bus->>UpWorker: consome criandoZip e status criando zip
   Worker->>FrioProc: grava zip
   par limpeza e status
     Worker->>FrioProc: remove frames
