@@ -11,7 +11,7 @@ sequenceDiagram
   participant FrioUp as Storage frio upload
   participant Quente as Storage quente upload
 
-  Note over U,Up: status enfileirado ou processando
+  Note over U,Up: status enfileirado, extraindo frames ou criando zip
   U->>Web: cancela processamento
   Web->>Bff: cancelar (JWT)
   Bff->>Up: solicita cancelamento

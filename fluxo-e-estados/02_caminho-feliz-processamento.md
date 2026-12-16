@@ -15,12 +15,12 @@ sequenceDiagram
   Note over Bus,Worker: tópico upload-video-atualizado (persistencia/sucesso)
   Bus->>Worker: consome tópico upload-video-atualizado (persistencia/sucesso)
   Worker->>FrioUp: GET original via URL assinada
-  Worker->>PGP: status processando + total estimado + checkpoint
+  Worker->>PGP: status extraindo frames + total + checkpoint
   Worker->>Worker: FFmpeg extrai primeiro frame
   Worker->>FrioProc: grava frame
   Worker->>PGP: progresso + checkpoint
   Worker->>Bus: publica tópico processamento-video-atualizado (iniciado)
-  Bus->>Up: consome iniciado; status processando
+  Bus->>Up: consome iniciado; status extraindo frames
 
   loop demais amostras (1 a cada 30 frames da fonte)
     Worker->>Worker: FFmpeg extrai frame
@@ -31,7 +31,7 @@ sequenceDiagram
   U->>Web: consulta listagem
   Web->>Bff: GET lista (JWT, cursor)
   Bff->>Up: página de vídeos (projeção de status + thumbs)
-  alt item processando
+  alt item extraindo frames
     Bff->>Redis: busca progresso em cache
     alt cache miss
       Bff->>ProcApi: progresso N/total
@@ -43,6 +43,9 @@ sequenceDiagram
   Bff-->>Web: itens + status + progresso opcional + thumbs
   Web-->>U: lista
 
+  Worker->>Bus: publica tópico processamento-video-atualizado (criandoZip)
+  Bus->>Up: consome criandoZip; status criando zip
+  Worker->>PGP: status criando zip
   Worker->>FrioProc: grava zip
   Worker->>FrioProc: remove frames
   Worker->>PGP: status sucesso + ref. zip

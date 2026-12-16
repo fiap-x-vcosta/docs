@@ -12,7 +12,7 @@
 - **Thumb:** miniatura de catálogo no quente de `upload`. O worker de `upload` gera até cinco thumbs na triagem (seek aproximado interno) e as expõe por índice `0..4`. Não há thumb primária.
 - **Zip:** arquivo `.zip` com as imagens extraídas do vídeo; após o sucesso permanece disponível pelo período de retenção (7 dias no MVP).
 - **URL de download:** URL assinada de leitura que permite baixar o zip; somente o dono pode obtê-la; permanece obtível enquanto o zip existir.
-- **Progresso:** indicação de andamento do processamento (ex. frames feitos / total); valor **canônico** em `processamento-api`; a listagem lê a projeção de status em `upload` e, se `processando`, pode consultar o progresso em `processamento-api`.
+- **Progresso:** indicação de andamento da extração de frames (ex. frames feitos / total); valor **canônico** em `processamento-api`; a listagem lê a projeção de status em `upload` e, se **extraindo frames**, pode consultar o progresso em `processamento-api`. Em **criando zip**, a UI usa indicador indeterminado (sem N/total de frames).
 - **Projeção de status (`upload`):** `upload` mantém o status visível do vídeo para listagem/paginação; após o handoff, atualiza ao consumir o tópico `processamento-video-atualizado`. Em cancelamento, grava `Cancelamento solicitado` ao enviar o pedido a `processamento-api`.
 
 - **Notificação de sucesso:** e-mail ao usuário quando a URL de download está disponível.
@@ -28,7 +28,8 @@ Status visíveis na listagem/histórico do usuário (projeção em `upload`):
 - **Rejeitado na triagem:** triagem recusou o vídeo; objeto original removido.
 - **Falha ao persistir:** triagem aceitou, mas o handoff (thumbs de catálogo e/ou enfileiramento) falhou.
 - **Enfileirado:** triagem OK, thumbs geradas e vídeo pronto para `processamento-worker`.
-- **Processando:** `processamento-worker` publicou `iniciado` no tópico `processamento-video-atualizado`.
+- **Extraindo frames:** `processamento-worker` publicou `iniciado` no tópico `processamento-video-atualizado`; extração de amostras em curso.
+- **Criando zip:** `processamento-worker` publicou `criandoZip` após concluir a extração; empacotamento do `.zip` em curso.
 - **Cancelamento solicitado:** `upload` aceitou/enviou o cancelamento a `processamento-api`; `processamento-worker` ainda encerra o processamento.
 - **Sucesso:** zip gerado e URL de download disponível.
 - **Falha:** processamento terminou com erro (motivo registrado).

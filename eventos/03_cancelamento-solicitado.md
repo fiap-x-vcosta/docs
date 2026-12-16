@@ -3,7 +3,7 @@
 - **Tópico:** `cancelamento-solicitado`
 - **Escopo:** interno (somente `processamento-api` → `processamento-worker`)
 - **Publicador:** `processamento-api`
-- **Quando:** `upload` solicita cancelamento a `processamento-api` com status `enfileirado` ou `processando`; `processamento-api` publica no tópico `cancelamento-solicitado`. A projeção `Cancelamento solicitado` em `upload` é gravada no próprio `upload` ao aceitar/enviar o pedido
+- **Quando:** `upload` solicita cancelamento a `processamento-api` com status `enfileirado`, `extraindo frames` ou `criando zip`; `processamento-api` publica no tópico `cancelamento-solicitado`. A projeção `Cancelamento solicitado` em `upload` é gravada no próprio `upload` ao aceitar/enviar o pedido
 
 ## Atributos Pub/Sub
 

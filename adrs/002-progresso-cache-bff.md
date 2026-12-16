@@ -6,7 +6,7 @@
 
 ## 1. Contexto e Problema
 
-A listagem precisa mostrar progresso (N/total) enquanto o status é `processando` ([RF14](../especificacao/02_requisitos-funcionais.md)). Redis compartilhado entre `processamento-worker` e `bff` acopla schema de chave e viola database-per-service. Publicar cada frame no Pub/Sub gera ruído e custo.
+A listagem precisa mostrar progresso (N/total) enquanto o status é **extraindo frames** ([RF14](../especificacao/02_requisitos-funcionais.md)). Em **criando zip**, a UI usa indicador indeterminado (sem poll de N/total). Redis compartilhado entre `processamento-worker` e `bff` acopla schema de chave e viola database-per-service. Publicar cada frame no Pub/Sub gera ruído e custo.
 
 O problema a ser resolvido é: **Onde fica a verdade do progresso e como o `bff` lê sem banco compartilhado?**
 
@@ -15,7 +15,7 @@ O problema a ser resolvido é: **Onde fica a verdade do progresso e como o `bff`
 - **Fonte canônica:** PostgreSQL de `processamento` (exposto por `processamento-api`) — contagem de frames feitos / total ([RNF14](../especificacao/03_requisitos-nao-funcionais.md)).
 - **`processamento-worker`** grava progresso junto ao checkpoint de controle ([ADR 004](004-processamento-checkpoint-retomada.md)); **não** publica progresso no barramento.
 - **`bff`:** cache-aside em **Redis próprio** (compose local / Memorystore dedicado ao `bff` na GCP). Miss → consulta HTTP a `processamento-api`; hit → responde sem ir ao Postgres.
-- **Projeção de status** (enfileirado, processando, sucesso, …) permanece em `upload` ([RNF14](../especificacao/03_requisitos-nao-funcionais.md)); o `bff` monta a página pedindo listagem a `upload` e enriquecendo itens `processando` com progresso.
+- **Projeção de status** (enfileirado, extraindo frames, criando zip, sucesso, …) permanece em `upload` ([RNF14](../especificacao/03_requisitos-nao-funcionais.md)); o `bff` monta a página pedindo listagem a `upload` e enriquecendo itens **extraindo frames** com progresso.
 - TTL do cache: curto o bastante para a UX da demo (valor exato na implementação do `bff`).
 - Push em tempo real (WebSocket) fica fora do MVP.
 
@@ -40,7 +40,7 @@ O problema a ser resolvido é: **Onde fica a verdade do progresso e como o `bff`
 
 ### Negativas / Riscos (Mitigações)
 
-- **Listagem com muitos itens `processando` multiplica GETs de progresso.**
+- **Listagem com muitos itens extraindo frames multiplica GETs de progresso.**
   - *Mitigação:* cache-aside + batch/timeouts no `bff`; TTL afinado na §11.
 - **Cache stale por segundos.**
   - *Mitigação:* aceitável na demo; TTL curto.
