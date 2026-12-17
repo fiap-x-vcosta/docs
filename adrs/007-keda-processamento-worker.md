@@ -13,7 +13,7 @@ O problema a ser resolvido é: **Como escalar o worker sob demanda pela fila rea
 ## 2. Decisão
 
 - **KEDA** no cluster GKE Autopilot (`infra-k8s`), instalado no ciclo `tf-apply` / `demo-up` e removido com o cluster no `demo-down`.
-- **Métrica:** profundidade de fila no Postgres de `processamento` — contagem de linhas **claimáveis** (mesma regra do claim do worker): status ∈ `Enfileirado` / `ExtraindoFrames` / `CriandoZip` / `CancelamentoSolicitado` **e** lease ausente ou expirado. **Não** usar undelivered do Pub/Sub como critério principal.
+- **Métrica:** profundidade de trabalho no Postgres de `processamento` — contagem de linhas com status ∈ `Enfileirado` / `ExtraindoFrames` / `CriandoZip` / `CancelamentoSolicitado` (jobs ativos, **com ou sem** lease). Assim o KEDA não escala a zero enquanto um job ainda está em execução sob lease. **Não** usar undelivered do Pub/Sub como critério principal.
 - **Scaler:** PostgreSQL do KEDA. Connection string do scaler usa o **IP privado** do Cloud SQL (pods do operator na VPC). A app do worker continua com `Host=127.0.0.1` + Cloud SQL Auth Proxy.
 - **Três deployments** (mesma imagem `processamento-service`):
   - **`processamento-api`** — SystemApi HTTP + migrate; **não** consome Pub/Sub.
