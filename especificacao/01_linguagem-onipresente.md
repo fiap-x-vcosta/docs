@@ -2,8 +2,8 @@
 
 - **Usuário:** pessoa que se cadastra, autentica e faz upload de vídeo na plataforma.
 - **Vídeo:** arquivo de mídia enviado pelo usuário; gravado no frio de `upload` pelo cliente via URL assinada de escrita e removido por `upload` ao concluir o ciclo. O vínculo com o usuário dono define quem pode baixar o resultado.
-- **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado, a sessão é removida após **30 minutos** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
-- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff` ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado e sem cancelamento, a sessão é **removida** após **30 minutos**. O dono pode **cancelar** (fica **cancelado** na listagem) ou **retomar** (nova URL de escrita para o mesmo `videoId`) ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff`. Pode ser **renovada** na retomada enquanto **aguardando upload** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
 - **Triagem:** validação assíncrona do vídeo já gravado no frio (aceitação ou rejeição) pelo worker de `upload`, antes do handoff ao processamento.
 - **Processamento:** ciclo de trabalho sobre um vídeo já enfileirado (iniciar, concluir com sucesso, falhar ou cancelar).
 - **Armazenamento frio:** armazenamento durável de menor custo de acesso frequente para o vídeo original (e demais objetos de mídia conforme ADRs de storage).
@@ -13,7 +13,7 @@
 - **Zip:** arquivo `.zip` com as imagens extraídas do vídeo; após o sucesso permanece disponível pelo período de retenção (7 dias no MVP).
 - **URL de download:** URL assinada de leitura que permite baixar o zip; somente o dono pode obtê-la; permanece obtível enquanto o zip existir.
 - **Progresso:** indicação de andamento da extração de frames (ex. frames feitos / total); valor **canônico** em `processamento-api`; a listagem lê a projeção de status em `upload` e, se **extraindo frames**, pode consultar o progresso em `processamento-api`. Em **criando zip**, a UI usa indicador indeterminado (sem N/total de frames).
-- **Projeção de status (`upload`):** `upload` mantém o status visível do vídeo para listagem/paginação; após o handoff, atualiza ao consumir o tópico `processamento-video-atualizado`. Em cancelamento, grava `Cancelamento solicitado` ao enviar o pedido a `processamento-api`.
+- **Projeção de status (`upload`):** `upload` mantém o status visível do vídeo para listagem/paginação; após o handoff, atualiza ao consumir o tópico `processamento-video-atualizado`. Em cancelamento de processamento, grava `Cancelamento solicitado` ao enviar o pedido a `processamento-api`. Em cancelamento de sessão (**aguardando upload**), grava **cancelado** sem acionar `processamento`.
 
 - **Notificação de sucesso:** e-mail ao usuário quando a URL de download está disponível.
 - **Notificação de falha:** e-mail ao usuário após rejeição na triagem, falha ao persistir ou falha no processamento; inclui o **motivo da falha**. Cancelamento pelo usuário não dispara notificação.
@@ -45,4 +45,4 @@ Status visíveis na listagem/histórico do usuário (projeção em `upload`):
 - **Cancelamento solicitado:** `upload` aceitou/enviou o cancelamento a `processamento-api`; `processamento-worker` ainda encerra o processamento.
 - **Sucesso:** zip gerado e URL de download disponível.
 - **Falha:** processamento terminou com erro (motivo registrado).
-- **Cancelado:** cancelamento concluído; mídia de trabalho limpa.
+- **Cancelado:** cancelamento concluído (sessão de upload ou processamento); mídia de trabalho limpa.
