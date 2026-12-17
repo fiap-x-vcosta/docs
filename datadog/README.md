@@ -86,7 +86,7 @@ Todos são **multi alert**: um monitor cobre todos os serviços e dispara um ale
 | `pubsub-fila.json` | `subscription_id` | `num_undelivered_messages` > 50 em 10 min |
 | `pubsub-dlq.json` | `topic_id` (`*-dlq`) | publicação > 0 em 5 min |
 
-APIs: `autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`. Workers: `upload-worker`, `processamento-worker`, `notificacao-worker`.
+APIs: `autenticacao-service`, `upload-service`, `processamento-api`, `bff-service`, `notificacao-service`. Workers: `upload-worker`, `processamento-worker-inbox`, `processamento-worker`, `notificacao-worker`.
 
 Substitua `@webhook-fiap-x-placeholder` pelo handle real da conta (Slack/e-mail). Limiares pensados para janela de demo com pouco tráfego — ajuste se necessário.
 

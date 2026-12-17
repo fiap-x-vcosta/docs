@@ -22,6 +22,6 @@ Docs específicas de cada microsserviço (incluindo modelo de dados) ficam no re
 
 - Na raiz do repo: apenas `README.md`, `AGENTS.md` e `.gitignore` (mais `.cursor/` para regras de agente).
 - Conteúdo agrupado por pasta temática; nomes por extenso (sem abreviações do tipo `rf-rnf`).
-- Serviços em forma canônica minúscula: `autenticacao`, `upload`, `processamento-api`, `processamento-worker`, `notificacao`, `bff`.
+- Serviços em forma canônica minúscula: `autenticacao`, `upload`, `processamento-api`, `processamento-worker-inbox`, `processamento-worker`, `notificacao`, `bff`.
 - Alterações via **branch → PR**; o **humano** revisa e faz o **merge** em `main` (a IA não mergeia).
 - Naming e demais regras: ver [`AGENTS.md`](AGENTS.md) e [`.cursor/rules/`](.cursor/rules/).

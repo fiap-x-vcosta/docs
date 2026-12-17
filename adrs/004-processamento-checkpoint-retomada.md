@@ -12,7 +12,7 @@ O problema a ser resolvido é: **Como separar HTTP de trabalho pesado e retomar 
 
 ## 2. Decisão
 
-- **Dois deployments** no mesmo bounded context: `processamento-api` (progresso, cancelamento, URL do zip, aceite do handoff `upload-video-atualizado`) e `processamento-worker` (claim/lease, FFmpeg, mídia, checkpoint, publicação de status, consumer de `cancelamento-solicitado`). Escala do worker: [ADR 007](007-keda-processamento-worker.md).
+- **Deployments** no mesmo bounded context: `processamento-api` (progresso, cancelamento, URL do zip); `processamento-worker-inbox` (handoff `upload-video-atualizado`); `processamento-worker` (claim/lease, FFmpeg, mídia, checkpoint, publicação de status, consumer de `cancelamento-solicitado`). Escala do worker de FFmpeg: [ADR 007](007-keda-processamento-worker.md).
 - **Dois planos:**
   - **Controle** no PostgreSQL de `processamento`: status, total estimado, `ultimoFrameConfirmado`, tentativas, lease/owner, inbox, outbox.
   - **Mídia** no frio de `processamento`: frames e zip com **chaves determinísticas** ([ADR 001](001-storage-multi-tier.md)).
@@ -54,7 +54,7 @@ O problema a ser resolvido é: **Como separar HTTP de trabalho pesado e retomar 
 
 ```mermaid
 flowchart TD
-  msg["API consome upload-video-atualizado persistencia/sucesso"]
+  msg["worker-inbox consome upload-video-atualizado persistencia/sucesso"]
   inbox{"Inbox eventId novo?"}
   done{"Processamento já terminal?"}
   enq["Persiste Enfileirado"]

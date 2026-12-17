@@ -12,7 +12,7 @@ Documentação transversal do sistema de processamento de vídeos **FIAP X**. Or
 6. Docs de um microsserviço (Swagger local, modelo de dados, runbook do serviço) **não** moram aqui — só o que é transversal.
 7. Não criar catálogo OpenAPI / `contratos-http` neste repo (Swagger por serviço).
 8. Proibição de naming: não usar a string proibida que combina o produto com “videos” em camel/kebab/snake em artefato algum. Preferir `fiap-x`, `processamento`, `midia`, `frames`, etc.
-9. Nomes de serviço canônicos (minúsculos): `autenticacao`, `upload`, `processamento-api`, `processamento-worker`, `notificacao`, `bff`.
+9. Nomes de serviço canônicos (minúsculos): `autenticacao`, `upload`, `processamento-api`, `processamento-worker-inbox`, `processamento-worker`, `notificacao`, `bff`.
 
 ## Layout
 

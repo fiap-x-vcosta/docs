@@ -6,7 +6,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Arquitetura e persistência
 
-- **RNF01** — Arquitetura em **microsserviços** (`autenticacao`, `upload`, `processamento-api`, `processamento-worker`, `notificacao` e `bff`).
+- **RNF01** — Arquitetura em **microsserviços** (`autenticacao`, `upload`, `processamento-api`, `processamento-worker-inbox`, `processamento-worker`, `notificacao` e `bff`).
 - **RNF02** — Dados de domínio **persistidos** (PostgreSQL por serviço dono, conforme ADRs).
 - **RNF03** — Mídia em **object storage multi-tier** (frio para vídeo/frames/zip; quente para thumbs de catálogo — [ADR 001](../adrs/001-storage-multi-tier.md)).
 - **RNF04** — Única **API HTTP pública** de produto é o `bff`; demais serviços apenas rede interna. Front estático é superfície pública separada (HTML/JS).
@@ -19,7 +19,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RNF08** — Integração assíncrona via **Google Pub/Sub** (um tópico por evento de domínio, conforme catálogo). Notificações de plataforma (ex. `OBJECT_FINALIZE` do bucket de originais) usam tópico **fora** do catálogo, no Terraform do serviço dono do bucket.
 - **RNF09** — Publicação de eventos de integração com **transactional outbox**; consumidores **idempotentes**.
 - **RNF10** — Subscriptions Pub/Sub com **DLQ** após esgotar retries.
-- **RNF11** — Processamento separado em `processamento-api` (consultas HTTP de status/progresso/cancelamento, aceite do handoff `upload-video-atualizado`) e `processamento-worker` (claim, FFmpeg, gravação de mídia, checkpoint, publicação de status).
+- **RNF11** — Processamento separado em `processamento-api` (consultas HTTP de status/progresso/cancelamento), `processamento-worker-inbox` (aceite do handoff `upload-video-atualizado`) e `processamento-worker` (claim, FFmpeg, gravação de mídia, checkpoint, publicação de status).
 - **RNF12** — `processamento-worker` com **checkpoint/retomada** (estado de controle + objetos de mídia duráveis), para não perder trabalho em falha de pod ([ADR 004](../adrs/004-processamento-checkpoint-retomada.md)).
 - **RNF13** — Extração de frames com **FFmpeg** (ou equivalente) em `processamento-worker`.
 - **RNF24** — `processamento-worker` escala pela **profundidade de fila** no Postgres (jobs claimáveis), com **KEDA**, inclusive **scale-to-zero** quando não há trabalho ([ADR 007](../adrs/007-keda-processamento-worker.md)).

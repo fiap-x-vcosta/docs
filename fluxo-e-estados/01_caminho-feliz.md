@@ -8,6 +8,7 @@ sequenceDiagram
   participant FrioUp as Storage frio upload
   participant Quente as Storage quente upload
   participant Bus as PubSub
+  participant Inbox as processamento-worker-inbox
   participant Worker as processamento-worker
   participant ProcApi as processamento-api
   participant FrioProc as Storage frio processamento
@@ -31,8 +32,8 @@ sequenceDiagram
   UpWorker->>UpWorker: gera URL assinada de leitura
   UpWorker->>UpWorker: status enfileirado
   UpWorker->>Bus: publica upload-video-atualizado persistencia sucesso
-  Bus->>ProcApi: consome upload-video-atualizado persistencia sucesso
-  ProcApi->>ProcApi: handoff Enfileirado
+  Bus->>Inbox: consome upload-video-atualizado persistencia sucesso
+  Inbox->>Inbox: handoff Enfileirado
   Worker->>FrioUp: GET original via URL assinada
   Worker->>FrioProc: grava primeiro frame
   Worker->>Bus: publica processamento-video-atualizado iniciado

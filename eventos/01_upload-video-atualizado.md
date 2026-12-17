@@ -1,7 +1,7 @@
 # 01 — `upload-video-atualizado`
 
 - **Tópico:** `upload-video-atualizado`
-- **Escopo:** externo (`processamento-api`; `notificacao`)
+- **Escopo:** externo (`processamento-worker-inbox`; `notificacao`)
 - **Publicador:** `upload`
 - **Quando:** `upload` registra desfecho de triagem ou de persistência do vídeo
 
@@ -24,7 +24,7 @@ Filtros de subscription (`etapa` + `resultado`). Em toda publicação: atributo 
   {
     "etapa": "persistencia",
     "resultado": "sucesso",
-    "consumidores": ["processamento-api"]
+    "consumidores": ["processamento-worker-inbox"]
   },
   {
     "etapa": "persistencia",
@@ -89,7 +89,7 @@ Filtros de subscription (`etapa` + `resultado`). Em toda publicação: atributo 
 }
 ```
 
-`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o handoff em `processamento-api`.
+`totalFrames` (int): quantidade de frames da **fonte**, obtida na triagem; obrigatório em `persistencia`/`sucesso` para o handoff em `processamento-worker-inbox`.
 
 `duracaoSegundos` (número) e `tamanhoBytes` (inteiro): duração e tamanho da mídia; opcionais, enviados em `persistencia`/`sucesso` para `processamento` normalizar o tempo do job nas métricas de negócio. Resolução e demais metadados ficam só na projeção/listagem de `upload`.
 

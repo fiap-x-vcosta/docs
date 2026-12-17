@@ -10,6 +10,6 @@ Decisões arquiteturais do sistema FIAP X. **Todos os ADRs moram somente neste r
 | [004](004-processamento-checkpoint-retomada.md) | Split `processamento-api`/`processamento-worker` + checkpoint/retomada | Aceito |
 | [005](005-sendgrid.md) | Provider de e-mail SendGrid | Aceito |
 | [006](006-upload-url-assinada-finalize.md) | Aceite de upload: URL assinada de escrita + `OBJECT_FINALIZE` | Aceito |
-| [007](007-keda-processamento-worker.md) | Escala do `processamento-worker` com KEDA (fila Postgres; handoff na API) | Aceito |
+| [007](007-keda-processamento-worker.md) | Escala do `processamento-worker` com KEDA (fila Postgres; inbox sempre on) | Aceito |
 
 A numeração dos **ADRs** é sequencial de decisão; pastas temáticas do repo **não** usam prefixo numérico.
