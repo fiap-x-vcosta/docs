@@ -1,6 +1,6 @@
 # ADRs do sistema
 
-Decisões transversais aos microsserviços. ADRs de implementação local ficam no repo dono. Limites de mídia e retenção: [RF21–RF24](../especificacao/02_requisitos-funcionais.md).
+Decisões arquiteturais do sistema FIAP X. **Todos os ADRs moram somente neste repositório** (`docs/adrs/`); não criar ADRs nos repos de serviço, infra ou e2e. Limites de mídia e retenção: [RF21–RF24](../especificacao/02_requisitos-funcionais.md).
 
 | ADR | Tema | Status |
 |-----|------|--------|
@@ -10,5 +10,6 @@ Decisões transversais aos microsserviços. ADRs de implementação local ficam 
 | [004](004-processamento-checkpoint-retomada.md) | Split `processamento-api`/`processamento-worker` + checkpoint/retomada | Aceito |
 | [005](005-sendgrid.md) | Provider de e-mail SendGrid | Aceito |
 | [006](006-upload-url-assinada-finalize.md) | Aceite de upload: URL assinada de escrita + `OBJECT_FINALIZE` | Aceito |
+| [007](007-keda-processamento-worker.md) | Escala do `processamento-worker` com KEDA (fila Postgres; inbox sempre on) | Aceito |
 
 A numeração dos **ADRs** é sequencial de decisão; pastas temáticas do repo **não** usam prefixo numérico.

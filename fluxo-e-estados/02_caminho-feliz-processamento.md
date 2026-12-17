@@ -6,14 +6,17 @@ sequenceDiagram
   participant Redis as Redis bff
   participant Bus as Pub/Sub
   participant Up as upload
+  participant Inbox as processamento-worker-inbox
   participant ProcApi as processamento-api
   participant Worker as processamento-worker
   participant PGP as Postgres processamento
   participant FrioUp as Storage frio upload
   participant FrioProc as Storage frio processamento
 
-  Note over Bus,Worker: tópico upload-video-atualizado (persistencia/sucesso)
-  Bus->>Worker: consome tópico upload-video-atualizado (persistencia/sucesso)
+  Note over Bus,Inbox: tópico upload-video-atualizado (persistencia/sucesso)
+  Bus->>Inbox: consome tópico upload-video-atualizado (persistencia/sucesso)
+  Inbox->>PGP: inbox + Enfileirado
+  Worker->>PGP: claim lease
   Worker->>FrioUp: GET original via URL assinada
   Worker->>PGP: status extraindo frames + total + checkpoint
   Worker->>Worker: FFmpeg extrai primeiro frame

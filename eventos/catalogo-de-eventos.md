@@ -35,6 +35,7 @@ Campos de topo em **todos** os eventos (`version` vigente = **2**):
 
 ## Consumidor → tópicos
 
-- **`processamento-worker`:** `upload-video-atualizado` (`etapa=persistencia`, `resultado=sucesso`), `cancelamento-solicitado`
+- **`processamento-worker-inbox`:** `upload-video-atualizado` (`etapa=persistencia`, `resultado=sucesso`)
+- **`processamento-worker`:** `cancelamento-solicitado`
 - **`upload`:** `processamento-video-atualizado`
 - **`notificacao`:** `upload-video-atualizado` (`resultado=falha`), `processamento-video-atualizado` (`status=sucesso` \| `falha`)
