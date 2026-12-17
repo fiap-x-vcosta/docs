@@ -23,7 +23,7 @@ Documentação transversal do sistema de processamento de vídeos **FIAP X**. Or
 | `fluxo-e-estados/` | Fluxos e estados |
 | `arquitetura/` | C4 (`01_`… PlantUML + SVG; índice no README; ver `arquitetura-c4-artifacts`) |
 | `eventos/` | Catálogo de eventos (`catalogo-de-eventos.md` + `01_`… por evento) |
-| `adrs/` | ADRs de sistema (001 storage, 002 progresso/`bff`, 003 outbox, 004 checkpoint, 005 SendGrid, 006 upload URL assinada/`OBJECT_FINALIZE`, 007 KEDA/`processamento-worker`) |
+| `adrs/` | ADRs de sistema (001 storage, 002 progresso/`bff`, 003 outbox, 004 SendGrid, 005 upload URL assinada/`OBJECT_FINALIZE`); checkpoint/KEDA no `processamento-service` |
 | `datadog/` | Dashboards e monitores as-code (JSON) + README de importação |
 | `.cursor/rules/` | Regras obrigatórias para agentes |
 

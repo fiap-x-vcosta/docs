@@ -12,8 +12,8 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Upload e triagem
 
-- **RF04** — O usuário autenticado pode **enviar um vídeo** pela lista/upload. O aceite HTTP cria a **sessão de upload** (`videoId`, URL assinada de escrita, expiração) com status **aguardando upload**; o cliente grava o original no frio de `upload` via essa URL. Quando o objeto é confirmado (`OBJECT_FINALIZE`), `upload` passa a **em triagem** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
-- **RF04a** — Enquanto **aguardando upload**, o dono pode **retomar** o envio pedindo nova URL assinada de escrita para o mesmo `videoId` e repetindo o PUT ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **RF04** — O usuário autenticado pode **enviar um vídeo** pela lista/upload. O aceite HTTP cria a **sessão de upload** (`videoId`, URL assinada de escrita, expiração) com status **aguardando upload**; o cliente grava o original no frio de `upload` via essa URL. Quando o objeto é confirmado (`OBJECT_FINALIZE`), `upload` passa a **em triagem** ([ADR 005](../adrs/005-upload-url-assinada-finalize.md)).
+- **RF04a** — Enquanto **aguardando upload**, o dono pode **retomar** o envio pedindo nova URL assinada de escrita para o mesmo `videoId` e repetindo o PUT ([ADR 005](../adrs/005-upload-url-assinada-finalize.md)).
 - **RF05** — Em **em triagem**, o worker de `upload` executa **triagem** de forma assíncrona. Se rejeitado, remove o original e o usuário recebe **notificação de falha** por e-mail **com o motivo**.
 - **RF06** — Se a triagem concluir com sucesso, o worker de `upload` gera as **thumbs** de catálogo no quente, marca o vídeo como **enfileirado** e publica o handoff de persistência (`persistencia/sucesso` no tópico `upload-video-atualizado`).
 - **RF07** — Se o handoff após a triagem falhar (thumbs e/ou enfileiramento), o usuário recebe **notificação de falha** por e-mail **com o motivo**.
