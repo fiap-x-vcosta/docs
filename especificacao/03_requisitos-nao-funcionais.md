@@ -19,9 +19,10 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RNF08** — Integração assíncrona via **Google Pub/Sub** (um tópico por evento de domínio, conforme catálogo). Notificações de plataforma (ex. `OBJECT_FINALIZE` do bucket de originais) usam tópico **fora** do catálogo, no Terraform do serviço dono do bucket.
 - **RNF09** — Publicação de eventos de integração com **transactional outbox**; consumidores **idempotentes**.
 - **RNF10** — Subscriptions Pub/Sub com **DLQ** após esgotar retries.
-- **RNF11** — Processamento separado em `processamento-api` (consultas HTTP de status/progresso) e `processamento-worker` (FFmpeg, gravação de mídia, checkpoint).
+- **RNF11** — Processamento separado em `processamento-api` (consultas HTTP de status/progresso/cancelamento, aceite do handoff `upload-video-atualizado`) e `processamento-worker` (claim, FFmpeg, gravação de mídia, checkpoint, publicação de status).
 - **RNF12** — `processamento-worker` com **checkpoint/retomada** (estado de controle + objetos de mídia duráveis), para não perder trabalho em falha de pod ([ADR 004](../adrs/004-processamento-checkpoint-retomada.md)).
 - **RNF13** — Extração de frames com **FFmpeg** (ou equivalente) em `processamento-worker`.
+- **RNF24** — `processamento-worker` escala pela **profundidade de fila** no Postgres (jobs claimáveis), com **KEDA**, inclusive **scale-to-zero** quando não há trabalho ([ADR 007](../adrs/007-keda-processamento-worker.md)).
 
 ### Progresso, download, leitura de mídia e cache
 

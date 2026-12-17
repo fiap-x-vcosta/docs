@@ -31,7 +31,8 @@ sequenceDiagram
   UpWorker->>UpWorker: gera URL assinada de leitura
   UpWorker->>UpWorker: status enfileirado
   UpWorker->>Bus: publica upload-video-atualizado persistencia sucesso
-  Bus->>Worker: consome upload-video-atualizado persistencia sucesso
+  Bus->>ProcApi: consome upload-video-atualizado persistencia sucesso
+  ProcApi->>ProcApi: handoff Enfileirado
   Worker->>FrioUp: GET original via URL assinada
   Worker->>FrioProc: grava primeiro frame
   Worker->>Bus: publica processamento-video-atualizado iniciado

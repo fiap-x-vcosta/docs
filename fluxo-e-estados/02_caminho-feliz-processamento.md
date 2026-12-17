@@ -12,8 +12,10 @@ sequenceDiagram
   participant FrioUp as Storage frio upload
   participant FrioProc as Storage frio processamento
 
-  Note over Bus,Worker: tópico upload-video-atualizado (persistencia/sucesso)
-  Bus->>Worker: consome tópico upload-video-atualizado (persistencia/sucesso)
+  Note over Bus,ProcApi: tópico upload-video-atualizado (persistencia/sucesso)
+  Bus->>ProcApi: consome tópico upload-video-atualizado (persistencia/sucesso)
+  ProcApi->>PGP: inbox + Enfileirado
+  Worker->>PGP: claim lease
   Worker->>FrioUp: GET original via URL assinada
   Worker->>PGP: status extraindo frames + total + checkpoint
   Worker->>Worker: FFmpeg extrai primeiro frame
