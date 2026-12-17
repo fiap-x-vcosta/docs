@@ -69,7 +69,7 @@ No dashboard de negócio, o throughput em **MB/s** usa a fórmula `1 / segundos_
 
 ## Dashboards
 
-- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (uma linha por worker: CPU, RAM e logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
+- **Técnico:** resumo dos monitores no topo; um grupo por API (`trace.aspnet_core.request.*` + runtime); um grupo de workers (no topo: réplicas ativas do `processamento-worker` via `count_not_null` por `pod_name`; depois uma linha por worker: CPU, RAM e logs `status:error`); grupos Pub/Sub, Cloud SQL, Memorystore e Cloud Storage (3 widgets cada).
 - **Negócio:** contagens via métricas `fiap_x.*` acima.
 
 Template variable sugerida após import: `env` (default `prod`).
