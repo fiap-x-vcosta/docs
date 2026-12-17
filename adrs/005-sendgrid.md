@@ -1,4 +1,4 @@
-# ADR 004: Provider de e-mail SendGrid
+# ADR 005: Provider de e-mail SendGrid
 
 **Data:** 20 de novembro de 2026  
 **Status:** Aceito  

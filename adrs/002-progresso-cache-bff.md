@@ -13,7 +13,7 @@ O problema a ser resolvido é: **Onde fica a verdade do progresso e como o `bff`
 ## 2. Decisão
 
 - **Fonte canônica:** PostgreSQL de `processamento` (exposto por `processamento-api`) — contagem de frames feitos / total ([RNF14](../especificacao/03_requisitos-nao-funcionais.md)).
-- **`processamento-worker`** grava progresso junto ao checkpoint de controle ([ADR 001](https://github.com/fiap-x-vcosta/processamento-service/blob/main/docs/adrs/001-checkpoint-retomada.md) em `processamento-service`); **não** publica progresso no barramento.
+- **`processamento-worker`** grava progresso junto ao checkpoint de controle ([ADR 004](004-processamento-checkpoint-retomada.md)); **não** publica progresso no barramento.
 - **`bff`:** cache-aside em **Redis próprio** (compose local / Memorystore dedicado ao `bff` na GCP). Miss → consulta HTTP a `processamento-api`; hit → responde sem ir ao Postgres.
 - **Projeção de status** (enfileirado, extraindo frames, criando zip, sucesso, …) permanece em `upload` ([RNF14](../especificacao/03_requisitos-nao-funcionais.md)); o `bff` monta a página pedindo listagem a `upload` e enriquecendo itens **extraindo frames** com progresso.
 - TTL do cache: curto o bastante para a UX da demo (valor exato na implementação do `bff`).

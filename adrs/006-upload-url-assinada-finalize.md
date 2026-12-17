@@ -1,4 +1,4 @@
-# ADR 005: Aceite de upload via URL assinada e OBJECT_FINALIZE
+# ADR 006: Aceite de upload via URL assinada e OBJECT_FINALIZE
 
 **Data:** 15 de dezembro de 2026  
 **Status:** Aceito  

@@ -5,13 +5,14 @@ Documentação transversal do sistema de processamento de vídeos **FIAP X**. Or
 ## Antes de mudar docs
 
 1. Não inventar requisito fora do enunciado + decisões já publicadas **neste repo** (ou em outros repos da org).
-2. Se domínio, eventos ou ADRs estiverem ambíguos, **perguntar** antes de endurecer contrato.
-3. **Git:** nunca commit/push direto em `main`; abrir PR e **aguardar o humano mergear** (ver [`.cursor/rules/git-workflow.mdc`](.cursor/rules/git-workflow.mdc)).
-4. Texto **publicado** autocontido na org — a IA pode usar notas fora da org como contexto, mas não deve mencioná-las nos arquivos do repo (ver [`.cursor/rules/org-only-canon.mdc`](.cursor/rules/org-only-canon.mdc)).
-5. Docs de um microsserviço (Swagger local, modelo de dados, runbook do serviço) **não** moram aqui — só o que é transversal.
-6. Não criar catálogo OpenAPI / `contratos-http` neste repo (Swagger por serviço).
-7. Proibição de naming: não usar a string proibida que combina o produto com “videos” em camel/kebab/snake em artefato algum. Preferir `fiap-x`, `processamento`, `midia`, `frames`, etc.
-8. Nomes de serviço canônicos (minúsculos): `autenticacao`, `upload`, `processamento-api`, `processamento-worker`, `notificacao`, `bff`.
+2. **ADRs:** único lugar na org — pasta [`adrs/`](adrs/) deste repo. Não criar ADR em outro repositório.
+3. Se domínio, eventos ou ADRs estiverem ambíguos, **perguntar** antes de endurecer contrato.
+4. **Git:** nunca commit/push direto em `main`; abrir PR e **aguardar o humano mergear** (ver [`.cursor/rules/git-workflow.mdc`](.cursor/rules/git-workflow.mdc)).
+5. Texto **publicado** autocontido na org — a IA pode usar notas fora da org como contexto, mas não deve mencioná-las nos arquivos do repo (ver [`.cursor/rules/org-only-canon.mdc`](.cursor/rules/org-only-canon.mdc)).
+6. Docs de um microsserviço (Swagger local, modelo de dados, runbook do serviço) **não** moram aqui — só o que é transversal.
+7. Não criar catálogo OpenAPI / `contratos-http` neste repo (Swagger por serviço).
+8. Proibição de naming: não usar a string proibida que combina o produto com “videos” em camel/kebab/snake em artefato algum. Preferir `fiap-x`, `processamento`, `midia`, `frames`, etc.
+9. Nomes de serviço canônicos (minúsculos): `autenticacao`, `upload`, `processamento-api`, `processamento-worker`, `notificacao`, `bff`.
 
 ## Layout
 
@@ -23,7 +24,7 @@ Documentação transversal do sistema de processamento de vídeos **FIAP X**. Or
 | `fluxo-e-estados/` | Fluxos e estados |
 | `arquitetura/` | C4 (`01_`… PlantUML + SVG; índice no README; ver `arquitetura-c4-artifacts`) |
 | `eventos/` | Catálogo de eventos (`catalogo-de-eventos.md` + `01_`… por evento) |
-| `adrs/` | ADRs de sistema (001 storage, 002 progresso/`bff`, 003 outbox, 004 SendGrid, 005 upload URL assinada/`OBJECT_FINALIZE`); checkpoint/KEDA no `processamento-service` |
+| `adrs/` | **Único** lugar de ADRs da org (001–007); proibido ADR em outro repo |
 | `datadog/` | Dashboards e monitores as-code (JSON) + README de importação |
 | `.cursor/rules/` | Regras obrigatórias para agentes |
 

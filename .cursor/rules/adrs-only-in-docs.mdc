@@ -1,0 +1,6 @@
+# ADRs só em `docs`
+
+- **Todos** os ADRs da org [`fiap-x-vcosta`](https://github.com/fiap-x-vcosta) moram **somente** em [`adrs/`](../../adrs/) deste repositório.
+- **Proibido** criar `docs/adrs/`, ADR numerado ou “ADR local” em serviço, infra, `actions`, `building-blocks`, `e2e` ou `web`.
+- Decisão de um bounded context (ex. checkpoint, KEDA) continua sendo ADR **aqui**, com link a partir do README do serviço.
+- Índice canônico: [`adrs/README.md`](../../adrs/README.md).
