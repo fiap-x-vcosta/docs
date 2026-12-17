@@ -16,7 +16,9 @@ Buckets e posse permanecem em [ADR 001](001-storage-multi-tier.md). O problema a
 - **URL assinada de escrita** (GCS V4): método PUT; amarrada a bucket + object key; content-type e teto ≤ **1 GiB**; validade **15 minutos**. O cliente (front) faz o PUT **direto** no frio de `upload`. O `bff` **não** faz proxy do corpo ([RNF23](../especificacao/03_requisitos-nao-funcionais.md)).
 - **Confirmação:** notificação GCS **`OBJECT_FINALIZE`** no bucket frio de originais publica no tópico Pub/Sub **`upload-originais-object-finalize`**. Esse tópico **não** faz parte do [catálogo de eventos](../eventos/catalogo-de-eventos.md) (payload de plataforma; publicador = Storage). Tópico, subscription e DLQ ficam no Terraform do `upload-service` (padrão análogo ao DLQ de inbox).
 - O worker de `upload` consome o finalize e promove **aguardando upload** → **em triagem** (idempotente). Finalize após essa transição é no-op. A triagem segue como hoje ([RF05](../especificacao/02_requisitos-funcionais.md)–[RF07](../especificacao/02_requisitos-funcionais.md)).
-- **TTL de abandono:** sessão em **aguardando upload** sem objeto confirmado é removida após **30 minutos** desde `CriadoEm`. Não há cancelamento de produto nesse status. PUT abortado no browser em geral não finaliza o objeto; a URL de escrita expira em 15 min.
+- **TTL de abandono:** sessão em **aguardando upload** sem objeto confirmado e **sem** cancelamento explícito é **removida** após **30 minutos** desde `CriadoEm`. PUT abortado no browser em geral não finaliza o objeto; a URL de escrita expira em 15 min.
+- **Cancelamento em aguardando upload:** o dono pode cancelar a sessão (`POST …/cancelamento`); `upload` passa a **cancelado**, remove objeto parcial se existir e **não** chama `processamento`. O registro permanece na listagem.
+- **Retomada:** enquanto **aguardando upload**, o dono pode pedir nova URL assinada de escrita para o mesmo `videoId` (`POST …/retomada-upload`) e repetir o PUT (útil se a URL de 15 min expirou ou o PUT falhou).
 - **CORS** no bucket de originais só para a origem do `web` (PUT da URL assinada). Sem ACL pública ([ADR 001](001-storage-multi-tier.md)).
 - **Compose local:** o fake-gcs não emite `OBJECT_FINALIZE`; um proxy na frente do emulador publica no Pub/Sub emulator o mesmo contrato após PUT 2xx. O worker só consome a subscription.
 
@@ -39,13 +41,14 @@ Buckets e posse permanecem em [ADR 001](001-storage-multi-tier.md). O problema a
 
 - Capacidade do `bff` independente do tamanho do vídeo.
 - Contrato único de confirmação (finalize → Pub/Sub) em GCP e, via proxy, no compose.
-- TTL cobre abandono sem cancelamento em **aguardando upload**.
+- TTL cobre abandono sem ação do usuário; cancelamento explícito deixa o item **cancelado** na listagem.
+- Retomada reutiliza o mesmo `videoId`/object key sem nova sessão.
 
 ### Negativas / Riscos (Mitigações)
 
 - **Overwrite na mesma key enquanto a URL de escrita é válida.**
   - *Mitigação:* URL 15 min; após **em triagem** ignore finalize duplicado; triagem aplica [RF21](../especificacao/02_requisitos-funcionais.md).
 - **Sessões órfãs se o usuário fecha a página no meio do PUT.**
-  - *Mitigação:* objeto incompleto não finaliza; limpeza da sessão em 30 min.
+  - *Mitigação:* objeto incompleto não finaliza; o front cancela a sessão quando o usuário confirma saída/logout; limpeza residual em 30 min.
 - **Emulador local sem finalize nativo.**
   - *Mitigação:* proxy no compose; código do worker idêntico ao da GCP.
