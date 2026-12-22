@@ -6,7 +6,7 @@
 
 ## 1. Contexto e Problema
 
-O FIAP X é tratado como produto de processamento de mídia por assinatura. Cota de uploads, prioridade de processamento e tetos de amostragem e de retenção variam conforme o que o usuário contratou. Esses valores são dado **comercial**, não de identidade (`autenticacao`) nem de mídia (`upload`, `processamento`), e precisam ser alteráveis sem deploy.
+O FIAP X é tratado como produto de processamento de mídia por assinatura. Volume de upload, armazenamento de zips, prioridade de processamento e teto de retenção variam conforme o que o usuário contratou. Esses valores são dado **comercial**, não de identidade (`autenticacao`) nem de mídia (`upload`, `processamento`), e precisam ser alteráveis sem deploy.
 
 O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem direito a usar, e como os serviços que aplicam esses limites obtêm o valor vigente?**
 
@@ -15,16 +15,17 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Novo bounded context `assinatura`** (repositório `assinatura-service`): PostgreSQL próprio; Service Kubernetes ClusterIP `assinatura`; sem HTTPRoute público. Sem object storage, FFmpeg, e-mail ou Pub/Sub.
 - **Plano** (`free`, `pro`, …) é **versionado**: editar um plano cria uma nova **versão do plano**; versões anteriores não são reescritas. A versão **vigente** é a mais recente.
 - **Limites do plano** (por versão):
-  - `maxVideosAtivos` — cota de vídeos ativos;
-  - `maxUploadsMes` — cota de uploads por mês;
-  - `priorityClass` — classe de prioridade na fila de processamento;
-  - `maxRetencaoDias` — teto da retenção do zip;
-  - `amostragensPermitidas` — amostragens de frames que o usuário pode escolher.
+  - `maxUploadMbMes` — volume mensal de upload: soma em MB dos vídeos enviados no mês;
+  - `maxVideoMb` — tamanho máximo de cada vídeo em MB, sem exceder o limite técnico do [RF21](../especificacao/02_requisitos-funcionais.md);
+  - `maxZipsRetidosMb` — armazenamento de zips: soma em MB dos zips do usuário retidos ao mesmo tempo;
+  - `maxRetencaoDias` — teto da retenção do zip em dias;
+  - `priorityClass` — classe de prioridade na fila de processamento.
+- **Amostragem de frames** não é limite do plano; o custo dela é contido pelos limites em MB.
 - **Assinatura** por `userId`: plano, status (`active` | `canceled`) e origem (`admin` | `mercadopago`). A assinatura aponta para o **plano**, não para uma versão: os limites efetivos são sempre os da versão vigente. Usuário **sem** assinatura ativa recebe os limites do plano `free`.
 - **Atribuição** de plano é feita pelo **administrador** no backoffice ([ADR 009](009-backoffice-bff-dedicado.md)). A atribuição self-serve por pagamento usa a origem `mercadopago` e é objeto de ADR próprio.
 - **Registro de auditoria** append-only para criação/edição de plano e mudança de assinatura: quem (administrador), o quê e quando.
 - **Consulta de limites:** SystemApi `GET /system/assinatura/limites/{userId}` (`X-Service-Key`), síncrona, devolve os limites efetivos do usuário. Operações de administração também são SystemApi, consumidas só pelo `bff-admin`.
-- **Quem aplica cada limite:** `upload` (cota, amostragem e retenção no aceite da sessão de upload) e `processamento` (`priorityClass` na fila). `assinatura` só informa; não bloqueia operações de outros serviços.
+- **Quem aplica cada limite:** o serviço dono da operação limitada (aceite do upload, retenção do zip, fila de processamento). `assinatura` só informa; não bloqueia operações de outros serviços.
 - **Fail-closed:** se a consulta de limites falhar (timeout ou 5xx), a operação síncrona que depende dela responde **503**; não há fallback para os limites do `free`.
 
 ## 3. Justificativa
@@ -32,6 +33,7 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - Identidade (`autenticacao`) e regra comercial evoluem em ritmos e com donos diferentes; misturar plano na conta acopla login a cobrança.
 - Versionar o plano preserva o histórico do que foi oferecido e torna a auditoria verificável, sem reescrever registros passados.
 - Assinatura seguindo a versão vigente mantém um único conjunto de limites por plano em operação.
+- Limites em MB acompanham o custo real de storage e processamento, que cresce com o tamanho do vídeo e do zip, não com a quantidade de envios.
 - Um único dono dos limites evita que `upload` e `processamento` repliquem tabelas de plano.
 - Fail-closed garante que nenhum limite aplicado diverge do contratado e mantém o custo de mídia sob controle quando `assinatura` está indisponível.
 
@@ -40,6 +42,8 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Plano e cota no `autenticacao`:** menos um serviço; mistura identidade com regra comercial e amplia o raio de mudança do emissor de JWT.
 - **Limites em configuração estática (env/Secret):** simples; exige deploy para mudar plano e não permite plano por usuário nem auditoria.
 - **Tabela de planos em `upload`:** evita chamada HTTP; `processamento` passaria a depender do banco de `upload` ou de cópia própria.
+- **Cotas por quantidade (vídeos ativos, uploads por mês):** simples de contar; não refletem o custo de um vídeo grande nem de um zip com muitos frames.
+- **Amostragens permitidas por plano:** controla o tamanho do zip indiretamente; restringe a escolha do usuário sem limitar o custo de fato.
 - **Fallback para o `free` em falha de consulta:** mantém uploads aceitos; aplica silenciosamente limites diferentes do contratado.
 - **Assinatura presa à versão atribuída:** previsível para cada cliente; multiplica conjuntos de limites ativos e exige migração manual a cada edição.
 
