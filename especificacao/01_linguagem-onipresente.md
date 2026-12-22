@@ -20,6 +20,14 @@
 - **Motivo de falha:** informação registrada, exibida na listagem/histórico e incluída na notificação de falha quando o ciclo termina com rejeição ou falha.
 - **Cursor de listagem:** token opaco de paginação keyset na listagem do dono; a API devolve `nextCursor` e `prevCursor` e o cliente reenvia o valor escolhido em `cursor` ([RF14](02_requisitos-funcionais.md#listagem--query-e-resposta)).
 
+- **Administrador:** conta com papel `admin` (claim `role` no JWT); opera o backoffice. Não é promovida por API pública ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
+- **Backoffice:** interface de operação restrita a administradores (`web-admin` + `bff-admin`), separada da superfície do usuário ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
+- **Plano:** oferta comercial identificada por código (ex. `free`, `pro`) que define os **limites do plano** ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
+- **Versão do plano:** registro imutável dos limites de um plano; editar o plano cria nova versão. A versão **vigente** é a mais recente.
+- **Limites do plano:** o que o plano permite usar — cota de vídeos ativos, cota de uploads por mês, classe de prioridade, teto de retenção do zip e amostragens permitidas. Os limites efetivos de um usuário são os da versão vigente do plano da sua assinatura.
+- **Assinatura:** vínculo de um usuário a um plano, com status (ativa ou cancelada) e origem da atribuição. Usuário sem assinatura ativa usa os limites do plano `free`.
+- **Registro de auditoria:** entrada imutável de quem alterou um plano ou uma assinatura, o quê e quando.
+
 ## Normalização de nome para filtro
 
 Forma canônica usada **só** na comparação do filtro `nome` da listagem (parâmetro e `nomeOriginal` do vídeo), nesta ordem:

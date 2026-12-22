@@ -53,6 +53,14 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **Vídeo original:** removido por `upload` ao concluir o ciclo; **frames** removidos por `processamento-worker`; **thumbs** removidas por `upload` em falha/cancelamento (RF19).
 - **Limite por usuário:** **nenhum** (RF24).
 
+### Planos e backoffice
+
+- **RF25** — Somente **administrador** acessa o **backoffice**; conta sem papel `admin` recebe **403** em todas as rotas do backoffice, inclusive no login ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
+- **RF26** — O administrador **lista usuários** com paginação e busca por e-mail, vendo de cada um o **plano** vigente e o **uso** (vídeos ativos e uploads no mês).
+- **RF27** — O administrador **cria e edita planos** e seus **limites**; editar um plano gera nova **versão do plano** sem reescrever versões anteriores ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
+- **RF28** — O administrador **atribui um plano** a um usuário (assinatura com origem `admin`). Usuário sem assinatura ativa usa o plano `free`.
+- **RF29** — Toda criação/edição de plano e toda mudança de assinatura gera **registro de auditoria** (quem, o quê, quando), consultável no backoffice.
+
 ### Listagem — query e resposta
 
 Superfície: `GET /bff/videos` (público via `bff`); `upload` expõe o mesmo contrato em `GET /upload/videos` (rede interna). Escopo sempre do **dono** autenticado.
