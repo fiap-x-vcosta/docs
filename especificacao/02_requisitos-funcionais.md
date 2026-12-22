@@ -58,8 +58,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RF25** — Somente **administrador** acessa o **backoffice**; conta sem papel `admin` recebe **403** em todas as rotas do backoffice, inclusive no login ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
 - **RF26** — O administrador **lista usuários** com paginação e busca por e-mail, vendo de cada um o **plano** vigente e o **uso** (MB enviados no mês e MB de zips retidos).
 - **RF27** — O administrador **cria e edita planos** e seus **limites**; editar um plano gera nova **versão do plano** sem reescrever versões anteriores ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
-- **RF28** — O administrador **atribui um plano** a um usuário (assinatura com origem `admin`). Usuário sem assinatura ativa usa o plano `free`.
-- **RF29** — Toda criação/edição de plano e toda mudança de assinatura gera **registro de auditoria** (quem, o quê, quando), consultável no backoffice.
+- **RF28** — Todo usuário **nasce** com assinatura no plano `minimo`. O administrador **troca o plano** de um usuário no backoffice ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
 
 ### Listagem — query e resposta
 

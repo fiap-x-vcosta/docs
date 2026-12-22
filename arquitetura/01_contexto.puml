@@ -7,7 +7,7 @@ LAYOUT_LEFT_RIGHT()
 title FIAP X — Contexto
 
 Person(usuario, "Usuário", "Cadastra-se, envia vídeos, consulta status e baixa o zip")
-Person(admin, "Administrador", "Gerencia planos, atribuições e auditoria no backoffice")
+Person(admin, "Administrador", "Gerencia planos e atribuições no backoffice")
 System(fiapx, "FIAP X", "Processa vídeos, extrai frames, gera zip e notifica o usuário")
 System_Ext(sendgrid, "SendGrid", "Entrega e-mails de sucesso e falha")
 
