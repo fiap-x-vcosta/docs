@@ -11,5 +11,7 @@ Decisões arquiteturais do sistema FIAP X. **Todos os ADRs moram somente neste r
 | [005](005-sendgrid.md) | Provider de e-mail SendGrid | Aceito |
 | [006](006-upload-url-assinada-finalize.md) | Aceite de upload: URL assinada de escrita + `OBJECT_FINALIZE` | Aceito |
 | [007](007-keda-processamento-worker.md) | Escala do `processamento-worker` com KEDA (fila Postgres; inbox sempre on) | Aceito |
+| [008](008-assinatura-limites-plano.md) | Bounded context `assinatura`: planos versionados, assinatura e limites do plano | Aceito |
+| [009](009-backoffice-bff-dedicado.md) | Backoffice com front (`web-admin`) e BFF (`bff-admin`) dedicados; claim `role` | Aceito |
 
 A numeração dos **ADRs** é sequencial de decisão; pastas temáticas do repo **não** usam prefixo numérico.

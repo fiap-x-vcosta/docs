@@ -6,12 +6,12 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Arquitetura e persistência
 
-- **RNF01** — Arquitetura em **microsserviços** (`autenticacao`, `upload`, `processamento-api`, `processamento-worker-inbox`, `processamento-worker`, `notificacao` e `bff`).
+- **RNF01** — Arquitetura em **microsserviços** (`autenticacao`, `upload`, `processamento-api`, `processamento-worker-inbox`, `processamento-worker`, `notificacao`, `assinatura`, `bff` e `bff-admin`).
 - **RNF02** — Dados de domínio **persistidos** (PostgreSQL por serviço dono, conforme ADRs).
 - **RNF03** — Mídia em **object storage multi-tier** (frio para vídeo/frames/zip; quente para thumbs de catálogo — [ADR 001](../adrs/001-storage-multi-tier.md)).
-- **RNF04** — Única **API HTTP pública** de produto é o `bff`; demais serviços apenas rede interna. Front estático é superfície pública separada (HTML/JS).
-- **RNF05** — Autenticação com JWT **RS256** e **JWKS**; chave privada só em `autenticacao`.
-- **RNF06** — Superfícies públicas (front e `bff`) expostas apenas via **HTTPS**.
+- **RNF04** — **APIs HTTP públicas** de produto: `bff` (usuário) e `bff-admin` (backoffice, só `role=admin` — [ADR 009](../adrs/009-backoffice-bff-dedicado.md)); demais serviços apenas rede interna. Fronts estáticos (`web` e `web-admin`) são superfícies públicas separadas (HTML/JS); cada front consome só o seu BFF.
+- **RNF05** — Autenticação com JWT **RS256** e **JWKS**; chave privada só em `autenticacao`. O JWT carrega a claim **`role`** (`user` | `admin`); autorização de administração sempre no backend ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
+- **RNF06** — Superfícies públicas (`web`, `web-admin`, `bff` e `bff-admin`) expostas apenas via **HTTPS**.
 - **RNF07** — **Posse de object storage por domínio:** `upload` possui frio do **vídeo original** e quente das **thumbs** de catálogo; `processamento-worker` possui frio de **frames/zip**. Sem escrita ou exclusão cross-domínio. Thumbs: geradas na triagem pelo worker de `upload` e gravadas só no quente de `upload` ([ADR 001](../adrs/001-storage-multi-tier.md)).
 
 ### Mensageria e resiliência
