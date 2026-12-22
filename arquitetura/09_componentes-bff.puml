@@ -13,7 +13,7 @@ Container(procApi, "processamento-api", ".NET", "Progresso, URL do zip")
 ContainerDb(redis, "Redis bff", "Redis", "Cache-aside de progresso")
 
 Container_Boundary(bff, "bff") {
-  Component(gateway, "API pública", ".NET", "Única janela HTTP de produto")
+  Component(gateway, "API pública", ".NET", "Janela HTTP de produto do usuário")
   Component(agg, "Agregação", ".NET", "Orquestra auth, upload, processamento e cache")
 }
 
