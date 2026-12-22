@@ -1,0 +1,35 @@
+@startuml 10_containers-backoffice
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+LAYOUT_TOP_DOWN()
+
+title FIAP X — Containers (backoffice)
+
+Person(admin, "Administrador", "Conta com role=admin")
+
+System_Boundary(fiapx, "FIAP X") {
+  Container(webAdmin, "web-admin", "SPA estática", "Usuários, planos, atribuição, auditoria")
+  Container(bffAdmin, "bff-admin", ".NET", "API HTTP pública do backoffice (role=admin)")
+  Container(auth, "autenticacao", ".NET", "Login, JWT com role, JWKS, listagem de usuários")
+  Container(assinatura, "assinatura", ".NET", "Planos versionados, assinaturas, limites, auditoria")
+  Container(upload, "upload", ".NET", "Uso por usuário")
+}
+
+ContainerDb(pgAssinatura, "Postgres assinatura", "PostgreSQL", "Planos, versões, assinaturas, auditoria")
+
+Rel(admin, webAdmin, "Usa", "HTTPS")
+Rel(webAdmin, bffAdmin, "API do backoffice", "HTTPS/JSON")
+Rel(bffAdmin, auth, "Login, JWKS, usuários", "HTTPS")
+Rel(bffAdmin, assinatura, "Planos, atribuição, auditoria", "HTTPS")
+Rel(bffAdmin, upload, "Uso por usuário", "HTTPS")
+Rel(assinatura, pgAssinatura, "Lê/escreve", "SQL")
+
+Lay_D(admin, webAdmin)
+Lay_D(webAdmin, bffAdmin)
+Lay_D(bffAdmin, assinatura)
+Lay_R(auth, assinatura)
+Lay_R(assinatura, upload)
+Lay_D(assinatura, pgAssinatura)
+
+@enduml

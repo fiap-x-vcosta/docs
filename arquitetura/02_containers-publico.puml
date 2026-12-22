@@ -10,7 +10,7 @@ Person(usuario, "Usuário", "Usa a plataforma via browser")
 
 System_Boundary(fiapx, "FIAP X") {
   Container(web, "Front", "SPA estática", "Upload, listagem, progresso, download")
-  Container(bff, "bff", ".NET", "Única API HTTP pública de produto")
+  Container(bff, "bff", ".NET", "API HTTP pública do usuário")
   Container(auth, "autenticacao", ".NET", "Conta, login, JWT RS256 e JWKS")
 }
 

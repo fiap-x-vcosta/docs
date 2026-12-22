@@ -13,6 +13,7 @@ C4 com sprites oficiais ([C4-PlantUML](https://github.com/plantuml-stdlib/C4-Pla
 | 07 | Componentes — consulta progresso | [07_componentes-processamento-consulta.puml](07_componentes-processamento-consulta.puml) | [07_componentes-processamento-consulta.svg](07_componentes-processamento-consulta.svg) |
 | 08 | Componentes — cancelamento | [08_componentes-processamento-cancelamento.puml](08_componentes-processamento-cancelamento.puml) | [08_componentes-processamento-cancelamento.svg](08_componentes-processamento-cancelamento.svg) |
 | 09 | Componentes — bff | [09_componentes-bff.puml](09_componentes-bff.puml) | [09_componentes-bff.svg](09_componentes-bff.svg) |
+| 10 | Containers — backoffice | [10_containers-backoffice.puml](10_containers-backoffice.puml) | [10_containers-backoffice.svg](10_containers-backoffice.svg) |
 
 Regenerar SVG:
 
