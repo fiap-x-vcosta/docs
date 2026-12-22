@@ -9,20 +9,21 @@ title FIAP X — Containers (backoffice)
 Person(admin, "Administrador", "Conta com role=admin")
 
 System_Boundary(fiapx, "FIAP X") {
-  Container(webAdmin, "web-admin", "SPA estática", "Usuários, planos, atribuição, auditoria")
+  Container(webAdmin, "web-admin", "SPA estática", "Usuários, planos, atribuição")
   Container(bffAdmin, "bff-admin", ".NET", "API HTTP pública do backoffice (role=admin)")
   Container(auth, "autenticacao", ".NET", "Login, JWT com role, JWKS, listagem de usuários")
-  Container(assinatura, "assinatura", ".NET", "Planos versionados, assinaturas, limites, auditoria")
+  Container(assinatura, "assinatura", ".NET", "Planos versionados, assinaturas, limites")
   Container(upload, "upload", ".NET", "Uso por usuário")
 }
 
-ContainerDb(pgAssinatura, "Postgres assinatura", "PostgreSQL", "Planos, versões, assinaturas, auditoria")
+ContainerDb(pgAssinatura, "Postgres assinatura", "PostgreSQL", "Planos, versões, assinaturas")
 
 Rel(admin, webAdmin, "Usa", "HTTPS")
 Rel(webAdmin, bffAdmin, "API do backoffice", "HTTPS/JSON")
 Rel(bffAdmin, auth, "Login, JWKS, usuários", "HTTPS")
-Rel(bffAdmin, assinatura, "Planos, atribuição, auditoria", "HTTPS")
+Rel(bffAdmin, assinatura, "Planos, atribuição", "HTTPS")
 Rel(bffAdmin, upload, "Uso por usuário", "HTTPS")
+Rel(auth, assinatura, "Cria assinatura no registro", "HTTPS")
 Rel(assinatura, pgAssinatura, "Lê/escreve", "SQL")
 
 Lay_D(admin, webAdmin)

@@ -6,7 +6,7 @@
 
 ## 1. Contexto e Problema
 
-Planos, atribuição de plano e auditoria ([ADR 008](008-assinatura-limites-plano.md)) precisam de uma interface de operação restrita a administradores. Até aqui a única API HTTP pública de produto era o `bff`, consumida pelo `web`, e o JWT do `autenticacao` não distinguia papéis.
+Planos e atribuição de plano ([ADR 008](008-assinatura-limites-plano.md)) precisam de uma interface de operação restrita a administradores. Até aqui a única API HTTP pública de produto era o `bff`, consumida pelo `web`, e o JWT do `autenticacao` não distinguia papéis.
 
 O problema a ser resolvido é: **Como expor o backoffice sem misturar código, borda e autorização de administração com a superfície do usuário final?**
 
@@ -14,7 +14,7 @@ O problema a ser resolvido é: **Como expor o backoffice sem misturar código, b
 
 - **`web-admin`** (repositório `web-admin`): SPA estática (Vite + React + TypeScript, tokens visuais do `web`) em `admin.vcosta-fiap.online`, com hosting próprio no mesmo padrão do `web` (bucket + HTTPS LB/CDN + DNS) e publish via `publish-gcs`. Consome **somente** o `bff-admin`.
 - **`bff-admin`** (repositório `bff-admin-service`): API HTTP pública do backoffice. Service Kubernetes `bff-admin`; PathBase `/bff-admin` no Gateway de `api.vcosta-fiap.online`; Cloud Armor próprio (`bff-admin-armor`). Sem Cloud SQL, Pub/Sub ou Redis.
-- O `bff-admin` agrega via HTTP interno: `autenticacao` (login, JWKS, usuários), `assinatura` (planos, atribuição, auditoria, limites) e `upload` (uso por usuário).
+- O `bff-admin` agrega via HTTP interno: `autenticacao` (login, JWKS, usuários), `assinatura` (planos, atribuição, limites) e `upload` (uso por usuário).
 - **Papel no JWT:** `autenticacao` emite a claim **`role`** (`user` | `admin`). O primeiro administrador nasce por **seed via configuração** do `autenticacao`; não há promoção a administrador por API pública.
 - **Autorização:** todas as rotas de produto do `bff-admin` exigem `role=admin`. Login pelo `bff-admin` com conta sem `role=admin` responde **403**. A autorização é sempre no backend; o `web-admin` só oculta o que o papel não permite.
 - **Listagem de usuários:** SystemApi `GET /system/autenticacao/usuarios` (`X-Service-Key`), paginada, com busca por e-mail.

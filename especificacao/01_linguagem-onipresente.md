@@ -22,11 +22,10 @@
 
 - **Administrador:** conta com papel `admin` (claim `role` no JWT); opera o backoffice. Não é promovida por API pública ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
 - **Backoffice:** interface de operação restrita a administradores (`web-admin` + `bff-admin`), separada da superfície do usuário ([ADR 009](../adrs/009-backoffice-bff-dedicado.md)).
-- **Plano:** oferta comercial identificada por código (ex. `free`, `pro`) que define os **limites do plano** ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
+- **Plano:** oferta comercial identificada por **nome único** (`minimo`, `padrao`, `maximo`, …) que define os **limites do plano** ([ADR 008](../adrs/008-assinatura-limites-plano.md)). O plano default é `minimo`.
 - **Versão do plano:** registro imutável dos limites de um plano; editar o plano cria nova versão. A versão **vigente** é a mais recente.
-- **Limites do plano:** o que o plano permite usar — volume mensal de upload (MB), tamanho máximo por vídeo (MB), armazenamento de zips retidos (MB), teto de retenção do zip (dias) e classe de prioridade. Os limites efetivos de um usuário são os da versão vigente do plano da sua assinatura.
-- **Assinatura:** vínculo de um usuário a um plano, com status (ativa ou cancelada) e origem da atribuição. Usuário sem assinatura ativa usa os limites do plano `free`.
-- **Registro de auditoria:** entrada imutável de quem alterou um plano ou uma assinatura, o quê e quando.
+- **Limites do plano:** o que o plano permite usar — volume mensal de upload (MB), tamanho máximo por vídeo (MB), armazenamento de zips retidos (MB), teto de retenção do zip (dias) e classe de prioridade (`classePrioridade`: inteiro ≥ 0; menor valor = maior prioridade). Os limites efetivos de um usuário são os da versão vigente do plano da sua assinatura.
+- **Assinatura:** vínculo de um usuário a um plano. Cada usuário tem exatamente uma assinatura, criada no registro da conta no plano `minimo`. O administrador troca o plano no backoffice.
 
 ## Normalização de nome para filtro
 
