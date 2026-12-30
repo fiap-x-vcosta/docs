@@ -24,7 +24,7 @@ Documentação transversal do sistema de processamento de vídeos **FIAP X**. Or
 | `fluxo-e-estados/` | Fluxos e estados |
 | `arquitetura/` | C4 (`01_`… PlantUML + SVG; índice no README; ver `arquitetura-c4-artifacts`) |
 | `eventos/` | Catálogo de eventos (`catalogo-de-eventos.md` + `01_`… por evento) |
-| `adrs/` | **Único** lugar de ADRs da org (001–009); proibido ADR em outro repo |
+| `adrs/` | **Único** lugar de ADRs da org (001–011); proibido ADR em outro repo |
 | `datadog/` | Dashboards e monitores as-code (JSON) + README de importação |
 | `.cursor/rules/` | Regras obrigatórias para agentes |
 
