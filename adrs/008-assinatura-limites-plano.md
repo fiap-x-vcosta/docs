@@ -15,7 +15,7 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Novo bounded context `assinatura`** (repositório `assinatura-service`): PostgreSQL próprio; Service Kubernetes ClusterIP `assinatura`; sem HTTPRoute público. Sem object storage, FFmpeg, e-mail ou Pub/Sub.
 - **Plano** é identificado por **nome único** (`minimo`, `padrao`, `maximo`, …) e carrega os **limites do plano**. O plano default é `minimo`. Editar um plano atualiza esses limites.
 - **Limites do plano**:
-  - `maxUploadMbMes` — volume mensal de upload: soma em MB dos vídeos enviados no mês;
+  - `maxUploadMbMes` — volume mensal de upload: soma em MB dos vídeos enviados no mês, conforme a [regra de contagem](../especificacao/02_requisitos-funcionais.md#uso-mensal-de-upload);
   - `maxVideoMb` — tamanho máximo de cada vídeo em MB, sem exceder o limite técnico do [RF21](../especificacao/02_requisitos-funcionais.md);
   - `maxZipsRetidosMb` — armazenamento de zips: soma em MB dos zips do usuário retidos ao mesmo tempo;
   - `maxRetencaoDias` — teto da retenção do zip em dias;
@@ -25,8 +25,12 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Criação da assinatura:** no registro da conta, `autenticacao` chama de forma síncrona a SystemApi `POST /system/assinatura/assinaturas` (`X-Service-Key`). A assinatura nasce no plano `minimo`. Se a criação falhar (timeout ou 5xx), o registro responde **503**.
 - **Atribuição self-serve por pagamento** é objeto de ADR próprio.
 - **Consulta de limites:** SystemApi `GET /system/assinatura/limites/{userId}` (`X-Service-Key`), síncrona, devolve os limites efetivos do usuário. Operações de administração também são SystemApi, consumidas só pelo `bff-admin`.
+- **Histórico de vigência:** `assinatura` registra, com data de início em UTC, cada plano atribuído a um usuário e cada conjunto de limites de um plano, na mesma transação da mudança. Os registros não são alterados nem removidos, inclusive quando o plano é excluído.
+- **Consulta de histórico:** SystemApi `GET /system/assinatura/historico/{userId}` (`X-Service-Key`) devolve, por mês-calendário em UTC, o plano e o `maxUploadMbMes` vigentes **ao fim do mês** (no corrente, os atuais), desde o mês de criação da assinatura.
 - **Quem aplica cada limite:** o serviço dono da operação limitada (aceite do upload, retenção do zip, fila de processamento). `assinatura` só informa; não bloqueia operações de outros serviços.
-- **Fail-closed:** se a consulta de limites falhar (timeout ou 5xx), a operação síncrona que depende dela responde **503**; não há fallback para os limites do `minimo`.
+- **Aceite do upload:** `upload` consulta os limites ao criar ou retomar a sessão e aplica `maxVideoMb` e `maxUploadMbMes` sobre o tamanho declarado ([ADR 006](006-upload-url-assinada-finalize.md)). Limite excedido responde **422**.
+- **Uso mensal:** calculado por `upload`, dono dos vídeos, e exposto na SystemApi `GET /system/upload/usuarios/{userId}/uso` (`X-Service-Key`). O `bff` combina uso e histórico em **Meu Plano** ([RF29](../especificacao/02_requisitos-funcionais.md)).
+- **Fail-closed:** se a consulta de limites falhar (timeout ou 5xx) ou o usuário não tiver assinatura (404), a operação síncrona que depende dela responde **503**; não há fallback para os limites do `minimo`.
 
 ## 3. Justificativa
 
@@ -36,6 +40,7 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - Todo usuário nasce com assinatura: a consulta de limites sempre tem um dono e um plano.
 - Limites em MB acompanham o custo real de storage e processamento, que cresce com o tamanho do vídeo e do zip, não com a quantidade de envios.
 - Um único dono dos limites evita que `upload` e `processamento` repliquem tabelas de plano.
+- O histórico de vigência preserva o que o usuário tinha em cada mês, mesmo após troca de plano ou edição dos limites.
 - Fail-closed garante que nenhum limite aplicado diverge do contratado e mantém o custo de mídia sob controle quando `assinatura` está indisponível.
 
 ## 4. Alternativas Consideradas
@@ -46,6 +51,7 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Cotas por quantidade (vídeos ativos, uploads por mês):** simples de contar; não refletem o custo de um vídeo grande nem de um zip com muitos frames.
 - **Amostragens permitidas por plano:** controla o tamanho do zip indiretamente; restringe a escolha do usuário sem limitar o custo de fato.
 - **Fallback para o `minimo` em falha de consulta:** mantém uploads aceitos; aplica silenciosamente limites diferentes do contratado.
+- **Plano e limite gravados em `upload` a cada envio:** dispensa o histórico em `assinatura`; meses sem envio ficariam sem plano e `upload` replicaria dado comercial.
 - **Usuário sem assinatura = plano `minimo` na consulta:** dispensa gravar a assinatura no registro; a listagem do backoffice precisaria inferir o plano default em vez de lê-lo.
 
 ## 5. Consequências
@@ -62,4 +68,6 @@ O problema a ser resolvido é: **Onde vivem os planos e o que cada usuário tem 
 - **Disponibilidade do `assinatura` passa a condicionar o registro de conta e o aceite de upload.**
   - *Mitigação:* consulta e criação leves por chave primária, timeout curto e réplicas com HPA; erro 503 explícito ao cliente.
 - **Editar um plano altera imediatamente os limites de todos os assinantes.**
-  - *Mitigação:* edição restrita ao administrador.
+  - *Mitigação:* edição restrita ao administrador; meses encerrados preservam os limites da época.
+- **Assinaturas anteriores ao histórico de vigência não têm registro das mudanças passadas.**
+  - *Mitigação:* o histórico inicial assume o plano e os limites vigentes na migração, desde a criação da assinatura.

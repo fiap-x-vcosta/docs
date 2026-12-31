@@ -4,6 +4,7 @@ sequenceDiagram
   participant Web as Front
   participant Bff as bff
   participant UpApi as upload API
+  participant Assin as assinatura
   participant UpWorker as upload worker
   participant FrioUp as Storage frio upload
   participant Quente as Storage quente upload
@@ -17,8 +18,12 @@ sequenceDiagram
   participant SG as SendGrid
 
   U->>Web: envia vídeo
-  Web->>Bff: sessão de upload JWT
+  Web->>Bff: sessão de upload JWT com tamanhoBytes
   Bff->>UpApi: cria sessão
+  UpApi->>Assin: limites do plano por userId
+  Assin-->>UpApi: maxVideoMb e maxUploadMbMes
+  UpApi->>UpApi: valida tamanho declarado e uso do mês
+  Note over UpApi: limite excedido 422, limites indisponíveis 503
   UpApi->>UpApi: status aguardando upload
   UpApi-->>Bff: 202 videoId e URL assinada de escrita
   Bff-->>Web: videoId e uploadUrl
@@ -26,7 +31,7 @@ sequenceDiagram
   FrioUp->>Bus: OBJECT_FINALIZE upload-originais-object-finalize
   Bus->>UpWorker: consome finalize
   UpWorker->>UpWorker: status em triagem
-  UpWorker->>UpWorker: ffprobe triagem OK
+  UpWorker->>UpWorker: tamanho real até o declarado e ffprobe triagem OK
   UpWorker->>Quente: grava thumbs 0.jpg a 4.jpg
   UpWorker->>Bus: publica upload-video-atualizado triagem sucesso
   UpWorker->>UpWorker: gera URL assinada de leitura
