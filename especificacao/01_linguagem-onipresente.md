@@ -3,7 +3,8 @@
 - **Usuário:** pessoa que se cadastra, autentica e faz upload de vídeo na plataforma.
 - **Vídeo:** arquivo de mídia enviado pelo usuário; gravado no frio de `upload` pelo cliente via URL assinada de escrita e removido por `upload` ao concluir o ciclo. O vínculo com o usuário dono define quem pode baixar o resultado.
 - **Sessão de upload:** aceite HTTP autenticado que reserva `videoId`, object key e **URL assinada de escrita**; status inicial **aguardando upload**. Sem objeto confirmado e sem cancelamento, a sessão é **removida** após **30 minutos**. O dono pode **cancelar** (fica **cancelado** na listagem) ou **retomar** (nova URL de escrita para o mesmo `videoId`) ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
-- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT e limites de tamanho/tipo; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff`. Pode ser **renovada** na retomada enquanto **aguardando upload** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **Tamanho declarado:** tamanho do arquivo em bytes informado pelo cliente ao criar ou retomar a sessão de upload. É validado contra os limites do plano e é o teto do objeto aceito pela URL assinada de escrita e pela triagem.
+- **URL assinada de escrita:** URL temporária (GCS V4; validade **15 minutos**) amarrada a bucket, object key, método PUT, tipo e tamanho declarado; o cliente envia o corpo do vídeo direto ao frio de `upload`, sem proxy pelo `bff`. Pode ser **renovada** na retomada enquanto **aguardando upload** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
 - **Triagem:** validação assíncrona do vídeo já gravado no frio (aceitação ou rejeição) pelo worker de `upload`, antes do handoff ao processamento.
 - **Processamento:** ciclo de trabalho sobre um vídeo já enfileirado (iniciar, concluir com sucesso, falhar ou cancelar).
 - **Armazenamento frio:** armazenamento durável de menor custo de acesso frequente para o vídeo original (e demais objetos de mídia conforme ADRs de storage).
@@ -25,6 +26,9 @@
 - **Plano:** oferta comercial identificada por **nome único** (`minimo`, `padrao`, `maximo`, …) que define os **limites do plano** ([ADR 008](../adrs/008-assinatura-limites-plano.md)). O plano default é `minimo`.
 - **Limites do plano:** o que o plano permite usar — volume mensal de upload (MB), tamanho máximo por vídeo (MB), armazenamento de zips retidos (MB), teto de retenção do zip (dias) e classe de prioridade (`classePrioridade`: inteiro ≥ 0; menor valor = maior prioridade). Os limites efetivos de um usuário são os do plano da sua assinatura.
 - **Assinatura:** vínculo de um usuário a um plano. Cada usuário tem exatamente uma assinatura, criada no registro da conta no plano `minimo`. O administrador troca o plano no backoffice.
+- **Uso mensal de upload:** soma do tamanho dos vídeos do usuário no mês-calendário em UTC, conforme a [regra de contagem](02_requisitos-funcionais.md#uso-mensal-de-upload); calculado por `upload`.
+- **Histórico de vigência:** registro, em `assinatura`, de qual plano cada usuário teve e de quais limites cada plano teve, com a data de início de cada valor ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
+- **Meu Plano:** página do `web` em que o usuário vê o plano vigente, o uso do mês e o histórico mensal ([RF29](02_requisitos-funcionais.md#planos-e-backoffice)).
 
 ## Normalização de nome para filtro
 

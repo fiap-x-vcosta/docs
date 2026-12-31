@@ -12,8 +12,8 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Upload e triagem
 
-- **RF04** — O usuário autenticado pode **enviar um vídeo** pela lista/upload. O aceite HTTP cria a **sessão de upload** (`videoId`, URL assinada de escrita, expiração) com status **aguardando upload**; o cliente grava o original no frio de `upload` via essa URL. Quando o objeto é confirmado (`OBJECT_FINALIZE`), `upload` passa a **em triagem** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
-- **RF04a** — Enquanto **aguardando upload**, o dono pode **retomar** o envio pedindo nova URL assinada de escrita para o mesmo `videoId` e repetindo o PUT ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **RF04** — O usuário autenticado pode **enviar um vídeo** pela lista/upload. O cliente informa o **tamanho declarado** do arquivo (`tamanhoBytes`, inteiro > 0; ausente ou inválido → **400**) e, dentro dos limites do plano (RF24), o aceite HTTP cria a **sessão de upload** (`videoId`, URL assinada de escrita, expiração) com status **aguardando upload**; o cliente grava o original no frio de `upload` via essa URL, que não aceita objeto maior que o tamanho declarado. Quando o objeto é confirmado (`OBJECT_FINALIZE`), `upload` passa a **em triagem** ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
+- **RF04a** — Enquanto **aguardando upload**, o dono pode **retomar** o envio pedindo nova URL assinada de escrita para o mesmo `videoId` e repetindo o PUT. A retomada informa `tamanhoBytes`, que substitui o tamanho declarado da sessão, e passa pela mesma validação de limites (RF24) ([ADR 006](../adrs/006-upload-url-assinada-finalize.md)).
 - **RF05** — Em **em triagem**, o worker de `upload` executa **triagem** de forma assíncrona. Se rejeitado, remove o original e o usuário recebe **notificação de falha** por e-mail **com o motivo**.
 - **RF06** — Se a triagem concluir com sucesso, o worker de `upload` gera as **thumbs** de catálogo no quente, marca o vídeo como **enfileirado** e publica o handoff de persistência (`persistencia/sucesso` no tópico `upload-video-atualizado`).
 - **RF07** — Se o handoff após a triagem falhar (thumbs e/ou enfileiramento), o usuário recebe **notificação de falha** por e-mail **com o motivo**.
@@ -36,22 +36,32 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 
 ### Limites de mídia e retenção
 
-- **RF21** — Na **triagem**, o sistema rejeita vídeos que não atendam aos **formatos**, **tamanho máximo** e **duração máxima** aceitos (valores nesta seção).
+- **RF21** — Na **triagem**, o sistema rejeita vídeos que não atendam aos **formatos**, **tamanho máximo** e **duração máxima** aceitos (valores nesta seção), nem vídeos cujo tamanho real **excede o tamanho declarado** na sessão.
 - **RF22** — O processamento extrai frames segundo a **amostragem** definida nesta seção.
 - **RF23** — Após o sucesso, o **zip** permanece disponível conforme a **retenção** desta seção. Enquanto o zip existir, o dono pode obter **URL de download** válida.
-- **RF24** — Não há **limite por usuário** (quota de quantidade ou volume) no MVP.
+- **RF24** — Antes de criar ou retomar a sessão de upload, o sistema valida o tamanho declarado contra os **limites do plano** do usuário: **tamanho máximo por vídeo** e **volume mensal de upload** ([ADR 008](../adrs/008-assinatura-limites-plano.md)). Limite excedido → **422** com o motivo; limites indisponíveis ou usuário sem assinatura → **503**. Regra de contagem: [uso mensal de upload](#uso-mensal-de-upload).
 
 #### Valores (MVP)
 
 - **Formatos aceitos:** qualquer formato de vídeo que o **FFmpeg** consiga demuxar/decodificar; demais são rejeitados na triagem.
-- **Tamanho máximo do vídeo:** **1 GB**.
+- **Tamanho máximo do vídeo:** **1 GB** (teto técnico); o plano do usuário pode definir um máximo menor (RF24).
 - **Duração máxima do vídeo:** **20 minutos**.
 - **Amostragem de frames:** **1 frame a cada 30 frames** da fonte (em vídeo 30 fps ≈ 1 frame por segundo).
 - **Thumbs de catálogo (triagem):** até **cinco** JPEGs (`0.jpg`…`4.jpg`) com seek aproximado interno nos alvos `1s`, `duration - 1s`, `duration / 2`, `duration * 2/5` e `duration * 4/5`. Contrato público: índice `0..4` e URLs na listagem.
 - **Retenção do zip:** **7 dias** após o sucesso; depois o objeto é removido.
 - **Validade da URL de download:** alinhada à existência do zip (enquanto o objeto for válido, o sistema fornece URL assinada utilizável).
 - **Vídeo original:** removido por `upload` ao concluir o ciclo; **frames** removidos por `processamento-worker`; **thumbs** removidas por `upload` em falha/cancelamento (RF19).
-- **Limite por usuário:** **nenhum** (RF24).
+- **Limite por usuário:** o do plano da assinatura (RF24).
+- **Unidade:** 1 MB = 1024 × 1024 bytes; 1 GB = 1024 MB.
+
+#### Uso mensal de upload
+
+Soma do tamanho dos vídeos do usuário criados no mês-calendário em **UTC** (do dia 1 ao último dia), pela data de criação da sessão. Vale o tamanho real quando conhecido; até lá, o declarado.
+
+- **Conta:** sessão em **aguardando upload** (reserva), vídeo em qualquer etapa após o envio, **sucesso**, **rejeitado na triagem** e **cancelado** após o envio.
+- **Não conta:** **falha**, **falha ao persistir** e sessão **cancelada** ou **expirada** antes do envio.
+
+A sessão é aceita quando o uso do mês somado ao tamanho declarado não ultrapassa o volume mensal do plano. Na retomada, a própria sessão sai da soma antes da validação, que usa o mês em que ela foi criada. Envios simultâneos do mesmo usuário são validados em série.
 
 ### Planos e backoffice
 
@@ -59,6 +69,7 @@ Glossário: [linguagem onipresente](01_linguagem-onipresente.md).
 - **RF26** — O administrador **lista usuários** com paginação e busca por e-mail, vendo de cada um o **plano** vigente e o **uso** (MB enviados no mês e MB de zips retidos).
 - **RF27** — O administrador **cria e edita planos** e seus **limites** ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
 - **RF28** — Todo usuário **nasce** com assinatura no plano `minimo`. O administrador **troca o plano** de um usuário no backoffice ([ADR 008](../adrs/008-assinatura-limites-plano.md)).
+- **RF29** — O usuário consulta **Meu Plano** (`GET /bff/meu-plano`): plano vigente, tamanho máximo por vídeo, uso e volume mensal do mês corrente e **histórico mensal** de até **12 meses**, incluindo o corrente, a partir da criação da assinatura. Cada mês mostra o uso, o plano e o volume mensal **vigentes ao fim daquele mês** (no corrente, os atuais). Trocar o plano de um usuário ou editar um plano **não altera** meses encerrados. Se o uso ou o plano não puder ser consultado, a resposta é **503**.
 
 ### Listagem — query e resposta
 

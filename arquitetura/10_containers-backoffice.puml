@@ -16,7 +16,7 @@ System_Boundary(fiapx, "FIAP X") {
   Container(upload, "upload", ".NET", "Uso por usuário")
 }
 
-ContainerDb(pgAssinatura, "Postgres assinatura", "PostgreSQL", "Planos, assinaturas")
+ContainerDb(pgAssinatura, "Postgres assinatura", "PostgreSQL", "Planos, assinaturas, histórico de vigência")
 
 Rel(admin, webAdmin, "Usa", "HTTPS")
 Rel(webAdmin, bffAdmin, "API do backoffice", "HTTPS/JSON")
